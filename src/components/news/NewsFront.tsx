@@ -8,6 +8,8 @@ import { isStoredArticle, type StoredArticle } from "@/lib/article";
 import { timeAgo } from "./time";
 import { SECTIONS } from "@/lib/sections";
 import { DEMO_POSTS } from "@/lib/mock-data";
+import Blog, { type BlogPost } from "@/components/ui/blog-01";
+import { CATEGORY_LABELS } from "@/types";
 import type { PostCategory } from "@prisma/client";
 
 const REGIONS = ["Asia", "Middle East", "Africa", "Europe", "Americas", "Oceania"];
@@ -240,9 +242,31 @@ export default async function NewsFront() {
 
   const perspectiveFrames = perspective ? perspectives(perspective) : [];
 
+  // Editorial blog hero: lead + next two ranked stories with cover images.
+  const blogPosts: BlogPost[] = [lead, ...top.slice(0, 2)]
+    .filter((p): p is FrontPost => !!p)
+    .map((p) => ({
+      id: p.id,
+      coverImage: p.imageUrl,
+      title: p.title,
+      date: p.updatedAt.toISOString(),
+      href: `/dispatch/${p.id}`,
+      categoryLabel: CATEGORY_LABELS[p.category],
+    }));
+
   return (
     <section className="space-y-10" aria-label="Top news">
-      {/* ---------- Lead story + Top 5 ---------- */}
+      {/* ---------- Editorial blog hero (blog-01) ---------- */}
+      {blogPosts.length > 0 && (
+        <Blog
+          posts={blogPosts}
+          badgeLabel="Latest"
+          heading="Recent news"
+          description="Explore the latest stories, bold projects, and creative insights from our newsroom — shaping the future of reporting, technology, and storytelling."
+        />
+      )}
+
+      {/* ---------- Lead story detail + Top 5 ---------- */}
       {lead && (
         <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
           <Link href={`/dispatch/${lead.id}`} className="group block">

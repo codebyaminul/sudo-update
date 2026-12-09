@@ -41,6 +41,23 @@
   --cat-health: #be185d;
   --cat-cyber: #dc2626;
   --cat-markets: #15803d;
+
+  /* shadcn tokens (mapped to the palette above) */
+  --background: var(--bg-primary);
+  --foreground: var(--text-main);
+  --card: var(--bg-card);
+  --card-foreground: var(--text-main);
+  --primary: var(--accent);
+  --primary-foreground: var(--bg-primary);
+  --secondary: var(--accent-muted);
+  --secondary-foreground: var(--text-main);
+  --muted: var(--bg-surface);
+  --muted-foreground: var(--text-dim);
+  --destructive: var(--color-danger);
+  --destructive-foreground: #ffffff;
+  --border: var(--border-subtle);
+  --input: var(--border-subtle);
+  --ring: var(--accent);
 }
 
 [data-theme="dark"] {
@@ -77,6 +94,23 @@
   --cat-health: #f472b6;
   --cat-cyber: #f87171;
   --cat-markets: #4ade80;
+
+  /* shadcn tokens (dark) */
+  --background: var(--bg-primary);
+  --foreground: var(--text-main);
+  --card: var(--bg-card);
+  --card-foreground: var(--text-main);
+  --primary: var(--accent);
+  --primary-foreground: var(--bg-primary);
+  --secondary: var(--accent-muted);
+  --secondary-foreground: var(--text-main);
+  --muted: var(--bg-surface);
+  --muted-foreground: var(--text-dim);
+  --destructive: var(--color-danger);
+  --destructive-foreground: #0a0a0a;
+  --border: var(--border-subtle);
+  --input: var(--border-subtle);
+  --ring: var(--accent);
 }
 
 body {
