@@ -8,6 +8,7 @@ import {
   Terminal,
   Shield,
   PlusCircle,
+  Info,
   LogIn,
   LogOut,
   Radio,
@@ -39,7 +40,8 @@ export default function TerminalHeader() {
   }, []);
 
   const navLinks = [
-    { href: "/", label: "DISPATCHES", icon: Radio },
+    { href: "/", label: "NEWS", icon: Radio },
+    { href: "/about", label: "ABOUT", icon: Info },
     { href: "/submit", label: "SUBMIT INTEL", icon: PlusCircle },
   ];
 

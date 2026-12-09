@@ -151,3 +151,43 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Reading typography for news articles ----------
+   Terminal look for the chrome, a calm readable face for long text. */
+.reading {
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #e6edf3;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  letter-spacing: 0;
+  text-shadow: none;
+  user-select: text;
+}
+.reading p + p { margin-top: 1.1em; }
+.reading h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 1.8em 0 0.6em;
+  line-height: 1.3;
+  color: #ffffff;
+}
+.reading blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 0.25em 0 0.25em 1em;
+  margin: 1.4em 0;
+  font-size: 1.2rem;
+  color: #f0f6fc;
+}
+.reading .cite {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.7em;
+  vertical-align: super;
+  color: var(--accent);
+  text-decoration: none;
+  margin-left: 1px;
+}
+.reading .cite:hover { text-decoration: underline; }
+.measure { max-width: 68ch; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

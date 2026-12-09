@@ -21,6 +21,29 @@ enum PostCategory {
   CINEMA
   SPORTS
   GLOBAL_NEWS
+  SCIENCE
+  BUSINESS
+  CLIMATE
+  HEALTH
+  CYBERSECURITY
+  MARKETS
+}
+
+enum PostOrigin {
+  HUMAN
+  AI
+}
+
+enum PostTier {
+  FULL
+  BRIEF
+}
+
+enum SourceKind {
+  RSS
+  GDELT
+  HN
+  ARXIV
 }
 
 model Account {
@@ -95,7 +118,22 @@ model Post {
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
 
+  // --- Autonomous newsroom fields (null/default for human submissions) ---
+  origin      PostOrigin @default(HUMAN)
+  tier        PostTier?
+  dek         String?    @db.Text
+  dateline    String?
+  regions     String[]   @default([])
+  sourceCount Int        @default(1)
+  confidence  Int?
+  aiModel     String?
+  article     Json?
+  socialAt    DateTime?
+  storyId     String?    @unique
+  story       Story?     @relation(fields: [storyId], references: [id], onDelete: SetNull)
+
   @@index([status, createdAt(sort: Desc)])
+  @@index([origin, status, createdAt(sort: Desc)])
   @@index([category, status])
   @@index([authorId])
 }
@@ -125,4 +163,83 @@ model Comment {
 
   @@index([postId, createdAt(sort: Asc)])
   @@index([authorId])
+}
+
+// ===================== Autonomous news pipeline =====================
+
+model Source {
+  id           String     @id @default(cuid())
+  name         String
+  url          String     @unique
+  kind         SourceKind @default(RSS)
+  region       String
+  country      String?
+  language     String     @default("en")
+  category     String?
+  reliability  Int        @default(60)
+  enabled      Boolean    @default(true)
+  failCount    Int        @default(0)
+  lastFetchAt  DateTime?
+  lastError    String?
+  items        RawItem[]
+  createdAt    DateTime   @default(now())
+}
+
+model RawItem {
+  id          String   @id @default(cuid())
+  sourceId    String
+  source      Source   @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  url         String   @unique
+  title       String
+  snippet     String?  @db.Text
+  publishedAt DateTime
+  language    String   @default("en")
+  region      String
+  tokens      String[] @default([])
+  storyId     String?
+  story       Story?   @relation(fields: [storyId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  @@index([storyId])
+  @@index([publishedAt])
+  @@index([createdAt])
+}
+
+model Story {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  title        String
+  keywords     String[]      @default([])
+  category     PostCategory  @default(GLOBAL_NEWS)
+  score        Float         @default(0)
+  sourceCount  Int           @default(1)
+  regions      String[]      @default([])
+  writtenCount Int           @default(0)
+  writtenAt    DateTime?
+  items        RawItem[]
+  post         Post?
+  updates      StoryUpdate[]
+  firstSeenAt  DateTime      @default(now())
+  lastSeenAt   DateTime      @default(now())
+
+  @@index([lastSeenAt])
+  @@index([score])
+}
+
+model StoryUpdate {
+  id        String   @id @default(cuid())
+  storyId   String
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  summary   String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([storyId, createdAt])
+}
+
+model PipelineRun {
+  id         String   @id @default(cuid())
+  startedAt  DateTime @default(now())
+  finishedAt DateTime?
+  stats      Json?
+  error      String?  @db.Text
 }
