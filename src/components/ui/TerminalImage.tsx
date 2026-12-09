@@ -9,6 +9,8 @@ interface TerminalImageProps {
   alt: string;
   className?: string;
   aspectRatio?: "video" | "square" | "wide";
+  /** Load eagerly (above-the-fold images only). */
+  priority?: boolean;
 }
 
 export default function TerminalImage({
@@ -16,6 +18,7 @@ export default function TerminalImage({
   alt,
   className = "",
   aspectRatio = "video",
+  priority = false,
 }: TerminalImageProps) {
   const [hasError, setHasError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -45,8 +48,8 @@ export default function TerminalImage({
         src={src}
         alt={alt}
         fill
+        priority={priority}
         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-        unoptimized
         onError={() => setHasError(true)}
         onLoad={() => setIsLoading(false)}
         className="object-cover transition-opacity duration-300"

@@ -47,7 +47,7 @@ export default function KeymapModal() {
       <div className="fixed right-4 bottom-4 z-30 hidden md:block">
         <button
           onClick={() => setIsOpen(true)}
-          className="flex items-center gap-1.5 rounded-full border border-[var(--border-bright)] bg-[var(--bg-card)]/90 px-3 py-1.5 text-xs text-[var(--text-dim)] shadow-sm backdrop-blur transition-colors hover:text-[var(--text-main)]"
+          className="flex items-center gap-1.5 rounded-full border border-[var(--border-bright)] bg-[var(--bg-card)] px-3 py-1.5 text-xs text-[var(--text-dim)] shadow-sm transition-colors hover:text-[var(--text-main)]"
           title="Keyboard shortcuts (?)"
         >
           <Keyboard className="h-3.5 w-3.5" />

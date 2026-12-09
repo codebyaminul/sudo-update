@@ -20,7 +20,7 @@ export default function TerminalHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]">
       <div className="grid-container">
         <div className="flex h-14 items-center justify-between gap-3">
           <Link href="/" className="text-base font-semibold tracking-tight text-[var(--text-main)]">

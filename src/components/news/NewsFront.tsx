@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import prisma from "@/lib/prisma";
 import CategoryBadge from "@/components/ui/CategoryBadge";
-import TerminalImage from "@/components/ui/TerminalImage";
 import { isStoredArticle, type StoredArticle } from "@/lib/article";
 import { timeAgo } from "./time";
 import { SECTIONS } from "@/lib/sections";
@@ -255,7 +254,7 @@ export default async function NewsFront() {
     }));
 
   return (
-    <section className="space-y-10" aria-label="Top news">
+    <section className="space-y-12" aria-label="Top news">
       {/* ---------- Editorial blog hero (blog-01) ---------- */}
       {blogPosts.length > 0 && (
         <Blog
@@ -268,45 +267,40 @@ export default async function NewsFront() {
 
       {/* ---------- Lead story detail + Top 5 ---------- */}
       {lead && (
-        <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
-          <Link href={`/dispatch/${lead.id}`} className="group block">
-            {lead.imageUrl && (
-              <div className="overflow-hidden rounded-xl">
-                <TerminalImage src={lead.imageUrl} alt={lead.title} aspectRatio="wide" />
-              </div>
-            )}
-            <div className="pt-4">
-              <div className="mb-2 flex items-center gap-2 text-xs text-[var(--text-dim)]">
-                <span className="font-medium text-[var(--text-main)]">Lead story</span>
-                <span aria-hidden>·</span>
-                <CategoryBadge category={lead.category} />
-              </div>
-              <h2 className="text-2xl leading-tight font-bold tracking-tight text-[var(--text-main)] group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 sm:text-3xl">
+        <div className="grid gap-10 lg:grid-cols-[1.6fr_1fr]">
+          <div>
+            <div className="mb-2 flex items-center gap-2 text-xs text-[var(--text-dim)]">
+              <span className="font-medium text-[var(--text-main)]">Lead story</span>
+              <span aria-hidden>·</span>
+              <CategoryBadge category={lead.category} />
+            </div>
+            <Link href={`/dispatch/${lead.id}`} className="group block">
+              <h2 className="text-2xl leading-snug font-bold tracking-tight text-[var(--text-main)] group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 sm:text-3xl">
                 {lead.title}
               </h2>
-              {lead.dek && (
-                <p className="mt-3 text-base leading-relaxed text-[var(--text-dim)] line-clamp-3 sm:text-lg">
-                  {lead.dek}
-                </p>
-              )}
-              {keyPoints(lead).length > 0 && (
-                <ul className="mt-4 space-y-1.5 text-base text-[var(--text-main)]">
-                  {keyPoints(lead).slice(0, 3).map((k, i) => (
-                    <li key={i} className="flex gap-2">
-                      <span aria-hidden>•</span>
-                      {k.text}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <Meta p={lead} />
-                {lead.regions.slice(0, 4).map((r) => (
-                  <RegionChip key={r} region={r} />
+            </Link>
+            {lead.dek && (
+              <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-[var(--text-dim)] line-clamp-3 sm:text-lg">
+                {lead.dek}
+              </p>
+            )}
+            {keyPoints(lead).length > 0 && (
+              <ul className="mt-4 space-y-1.5 text-base text-[var(--text-main)]">
+                {keyPoints(lead).slice(0, 3).map((k, i) => (
+                  <li key={i} className="flex gap-2">
+                    <span aria-hidden>•</span>
+                    {k.text}
+                  </li>
                 ))}
-              </div>
+              </ul>
+            )}
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <Meta p={lead} />
+              {lead.regions.slice(0, 4).map((r) => (
+                <RegionChip key={r} region={r} />
+              ))}
             </div>
-          </Link>
+          </div>
 
           <div>
             <h2 className="mb-4 text-base font-semibold text-[var(--text-main)]">

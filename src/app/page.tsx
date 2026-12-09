@@ -138,7 +138,7 @@ export default async function HomePage({ searchParams }: PageProps) {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Autonomous newsroom front page (hidden while searching/filtering) */}
       {!currentQuery && !currentCategory && <NewsFront />}
 

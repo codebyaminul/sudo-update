@@ -117,9 +117,30 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-main);
   font-family: var(--font-reading);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   overflow-x: hidden;
   min-height: 100vh;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Plain, readable headings: tight leading, no tracking tricks */
+h1, h2, h3, h4 {
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+p { text-wrap: pretty; }
+
+/* Smooth, GPU-friendly hover transitions (transform/opacity only) */
+.smooth-hover {
+  transition: transform 0.25s ease, opacity 0.25s ease, color 0.2s ease,
+    background-color 0.2s ease, border-color 0.2s ease;
+  will-change: transform;
 }
 
 /* Visible keyboard focus */
@@ -189,26 +210,27 @@ body {
   font-family: var(--font-reading);
   color: var(--text-main);
   font-size: 1.125rem; /* 18px */
-  line-height: 1.7;
+  line-height: 1.75;
   letter-spacing: 0;
   text-shadow: none;
   user-select: text;
 }
 
-.reading p + p { margin-top: 1.1em; }
+.reading p + p { margin-top: 1.15em; }
 .reading h2 {
-  font-size: 1.3rem;
+  font-size: 1.35rem;
   font-weight: 700;
-  margin: 1.8em 0 0.6em;
-  line-height: 1.3;
+  margin: 1.9em 0 0.6em;
+  line-height: 1.35;
   color: var(--text-main);
   font-family: var(--font-reading);
 }
 .reading blockquote {
   border-left: 2px solid var(--border-bright);
   padding: 0.25em 0 0.25em 1em;
-  margin: 1.4em 0;
-  font-size: 1.15rem;
+  margin: 1.5em 0;
+  font-size: 1.1rem;
+  line-height: 1.65;
   color: var(--text-main);
 }
 .reading .cite {
@@ -220,7 +242,7 @@ body {
   margin-left: 1px;
 }
 .reading .cite:hover { text-decoration: underline; }
-.measure { max-width: 68ch; }
+.measure { max-width: 65ch; }
 
 /* Article column and grid constraints */
 .article-column {

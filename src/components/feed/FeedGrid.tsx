@@ -117,7 +117,7 @@ export default function FeedGrid({ posts }: FeedGridProps) {
     <div className="space-y-4">
       {/* Keyboard focus indicator (j/k navigation) */}
       {focusedIndex !== null && (
-        <div className="sticky top-16 z-30 flex items-center justify-between rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-4 py-2 text-xs text-[var(--text-dim)] backdrop-blur">
+        <div className="sticky top-16 z-30 flex items-center justify-between rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-xs text-[var(--text-dim)] shadow-sm">
           <span>
             {focusedIndex + 1} of {posts.length} —{" "}
             <span className="font-medium text-[var(--text-main)]">
@@ -139,7 +139,7 @@ export default function FeedGrid({ posts }: FeedGridProps) {
       )}
 
       {/* Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 my-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {posts.map((post, idx) => (
           <PostCard
             key={post.id}
