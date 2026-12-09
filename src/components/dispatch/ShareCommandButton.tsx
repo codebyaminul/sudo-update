@@ -23,7 +23,7 @@ export default function ShareCommandButton({ postId }: ShareCommandButtonProps) 
       className={`px-3 py-1.5 text-xs border font-mono transition-all flex items-center gap-1.5 cursor-pointer ${
         copied
           ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)] shadow-[0_0_8px_rgba(0,255,102,0.3)]"
-          : "border-[#232f42] text-[#8b949e] hover:text-[#e6edf3] hover:border-[#3b4c68] bg-[#0c1018]"
+          : "border-[var(--border-bright)] text-[var(--text-dim)] hover:text-[var(--text-main)] hover:border-[var(--border-bright)] bg-[var(--bg-card)]"
       }`}
       title="Copy link to clipboard"
     >

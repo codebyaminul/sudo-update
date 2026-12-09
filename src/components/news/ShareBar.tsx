@@ -35,7 +35,7 @@ export default function ShareBar({ url, title }: { url: string; title: string })
     setTimeout(() => setCopied(false), 2000);
   }
 
-  const btn = "items-center gap-1 px-2.5 py-1.5 border border-[#2d3b55] text-[#c9d1d9] hover:border-[var(--accent)] hover:text-white transition-colors";
+  const btn = "items-center gap-1 px-2.5 py-1.5 border border-[var(--border-bright)] text-[var(--text-main)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors";
   return (
     <div className="flex flex-wrap items-center gap-2 font-sans text-xs" aria-label="Share this article">
       <button type="button" onClick={nativeShare} className={`${btn} inline-flex sm:hidden`}>

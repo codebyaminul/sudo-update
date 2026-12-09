@@ -29,13 +29,13 @@ export default function Button({
     primary:
       "bg-[var(--accent-muted)] text-[var(--accent)] border-[var(--accent)] hover:brightness-125 hover:shadow-[0_0_15px_rgba(0,255,102,0.3)] active:scale-[0.98]",
     secondary:
-      "bg-[#131924] text-[#e6edf3] border-[#2c3a50] hover:border-[#8b949e] hover:bg-[#1a2332] active:scale-[0.98]",
+      "bg-[var(--bg-card)] text-[var(--text-main)] border-[var(--border-bright)] hover:border-[var(--text-dim)] hover:bg-[var(--bg-surface)] active:scale-[0.98]",
     danger:
-      "bg-[#ff5555]/15 text-[#ff5555] border-[#ff5555] hover:bg-[#ff5555]/25 hover:shadow-[0_0_15px_rgba(255,85,85,0.3)] active:scale-[0.98]",
+      "bg-[var(--color-danger)]/15 text-[var(--color-danger)] border-[var(--color-danger)] hover:bg-[var(--color-danger)]/25 hover:shadow-[0_0_15px_rgba(255,85,85,0.3)] active:scale-[0.98]",
     warning:
-      "bg-[#ffb454]/15 text-[#ffb454] border-[#ffb454] hover:bg-[#ffb454]/25 hover:shadow-[0_0_15px_rgba(255,180,84,0.3)] active:scale-[0.98]",
+      "bg-[var(--status-developing)]/15 text-[var(--status-developing)] border-[var(--status-developing)] hover:bg-[var(--status-developing)]/25 hover:shadow-[0_0_15px_rgba(255,180,84,0.3)] active:scale-[0.98]",
     ghost:
-      "bg-transparent text-[#8b949e] border-transparent hover:text-[var(--accent)] hover:border-[#1e2638] active:scale-[0.98]",
+      "bg-transparent text-[var(--text-dim)] border-transparent hover:text-[var(--accent)] hover:border-[var(--border-subtle)] active:scale-[0.98]",
   };
 
   return (

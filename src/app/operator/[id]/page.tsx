@@ -68,7 +68,6 @@ async function getOperatorDossier(id: string) {
     });
 
     if (operator) {
-      // Calculate total boosts received across all approved posts
       let totalBoosts = 0;
       for (const p of operator.posts) {
         totalBoosts += p._count?.boosts ?? 0;
@@ -86,7 +85,6 @@ async function getOperatorDossier(id: string) {
     console.error("Error fetching operator dossier:", err);
   }
 
-  // Fallback demo dossier
   const matchingDemoPosts = DEMO_POSTS.filter(
     (p) => p.authorId === id || p.author?.name === id || id === "root" || id === "operator"
   );
@@ -125,14 +123,13 @@ export default async function OperatorDossierPage({ params }: OperatorPageProps)
   const commentsCount = operator._count.comments;
   const reputationScore = dispatchesCount * 10 + totalBoosts * 5 + commentsCount * 2;
 
-  // Clearance determination
   let clearanceTitle = "RECON_SCOUT (LVL 4)";
-  let clearanceBadgeClass = "border-[#4b5563] text-[#9ca3af] bg-[#111622]";
+  let clearanceBadgeClass = "border-[var(--text-dim)] text-[var(--text-dim)] bg-[var(--bg-surface)]";
 
   if (operator.isAdmin) {
     clearanceTitle = "ROOT_DIRECTOR (LVL 0)";
     clearanceBadgeClass =
-      "border-[#ff5555] text-[#ff5555] bg-[#ff5555]/10 shadow-[0_0_12px_rgba(255,85,85,0.3)]";
+      "border-[var(--color-danger)] text-[var(--color-danger)] bg-[var(--color-danger)]/10 shadow-[0_0_12px_rgba(255,85,85,0.3)]";
   } else if (totalBoosts >= 50) {
     clearanceTitle = "CHIEF_INTEL_OFFICER (LVL 1)";
     clearanceBadgeClass =
@@ -143,7 +140,7 @@ export default async function OperatorDossierPage({ params }: OperatorPageProps)
       "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)] shadow-[0_0_12px_rgba(0,255,102,0.3)]";
   } else if (dispatchesCount >= 1) {
     clearanceTitle = "VERIFIED_AGENT (LVL 3)";
-    clearanceBadgeClass = "border-[#ffb454] text-[#ffb454] bg-[#ffb454]/10";
+    clearanceBadgeClass = "border-[var(--status-developing)] text-[var(--status-developing)] bg-[var(--status-developing)]/10";
   }
 
   const fingerprint = `SHA256:${Buffer.from(operator.id + operator.email)
@@ -153,31 +150,28 @@ export default async function OperatorDossierPage({ params }: OperatorPageProps)
 
   return (
     <div className="space-y-8 font-mono select-none">
-      {/* Return Breadcrumb */}
-      <div className="flex items-center justify-between text-xs text-[#8b949e]">
+      <div className="flex items-center justify-between text-xs text-[var(--text-dim)]">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 hover:text-[var(--accent)] transition-colors py-1 px-2 border border-transparent hover:border-[#1f2638] bg-[#090d14]"
+          className="inline-flex items-center gap-2 hover:text-[var(--accent)] transition-colors py-1 px-2 border border-transparent hover:border-[var(--border-subtle)] bg-[var(--bg-surface)]"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-[var(--accent)]" />
           <span>guest@sudoupdate:~$ cd .. // RETURN_TO_FEED</span>
         </Link>
-        <span className="text-[11px] text-[#4b5563] hidden sm:inline">
+        <span className="text-[11px] text-[var(--text-dim)] hidden sm:inline">
           DOSSIER_LOC: /operators/{operator.id}
         </span>
       </div>
 
-      {/* Main Dossier Header Box */}
-      <div className="border border-[#1f2638] bg-[#0c1018] p-6 sm:p-8 hud-chamfer-top space-y-6 relative overflow-hidden">
-        {/* Top Identification Row */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-[#1b2536]">
+      <div className="border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 sm:p-8 hud-chamfer-top space-y-6 relative overflow-hidden">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-[var(--border-subtle)]">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 border-2 border-[var(--accent)] bg-[#070b12] flex items-center justify-center hud-chamfer-top shrink-0 text-xl font-bold text-[var(--accent)] shadow-[0_0_15px_rgba(0,255,102,0.2)]">
+            <div className="w-16 h-16 border-2 border-[var(--accent)] bg-[var(--bg-primary)] flex items-center justify-center hud-chamfer-top shrink-0 text-xl font-bold text-[var(--accent)] shadow-[0_0_15px_rgba(0,255,102,0.2)]">
               {displayName.slice(0, 2).toUpperCase()}
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap mb-1">
-                <h1 className="text-2xl font-bold text-[#e6edf3] tracking-tight">
+                <h1 className="text-2xl font-bold text-[var(--text-main)] tracking-tight">
                   @{displayName}
                 </h1>
                 <span
@@ -186,13 +180,13 @@ export default async function OperatorDossierPage({ params }: OperatorPageProps)
                   {clearanceTitle}
                 </span>
               </div>
-              <div className="text-xs text-[#8b949e] flex items-center gap-3 flex-wrap">
+              <div className="text-xs text-[var(--text-dim)] flex items-center gap-3 flex-wrap">
                 <span className="flex items-center gap-1">
                   <KeyRound className="w-3 h-3 text-[var(--accent)]" />
                   ID: #{operator.id.slice(-8)}
                 </span>
-                <span className="text-[#32435e]">|</span>
-                <span className="flex items-center gap-1 text-[#6b7280]">
+                <span className="text-[var(--text-dim)]">|</span>
+                <span className="flex items-center gap-1 text-[var(--text-dim)]">
                   <Calendar className="w-3 h-3" />
                   JOINED: {formatTerminalDate(operator.createdAt)}
                 </span>
@@ -200,31 +194,30 @@ export default async function OperatorDossierPage({ params }: OperatorPageProps)
             </div>
           </div>
 
-          <div className="flex flex-col items-start md:items-end text-xs text-[#8b949e] space-y-1 bg-[#070c14] p-3 border border-[#16202f]">
+          <div className="flex flex-col items-start md:items-end text-xs text-[var(--text-dim)] space-y-1 bg-[var(--bg-primary)] p-3 border border-[var(--border-subtle)]">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse" />
               <span className="text-[var(--accent)] font-bold">NODE_STATUS: ACTIVE</span>
             </div>
-            <div className="text-[10px] text-[#4b5563] break-all">
+            <div className="text-[10px] text-[var(--text-dim)] break-all">
               {fingerprint}
             </div>
           </div>
         </div>
 
-        {/* 4-Box Telemetry Matrix */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="p-4 border border-[#1b2536] bg-[#080d14] hud-chamfer">
-            <div className="text-[10px] text-[#6b7280] mb-1 flex items-center gap-1">
+          <div className="p-4 border border-[var(--border-subtle)] bg-[var(--bg-primary)] hud-chamfer">
+            <div className="text-[10px] text-[var(--text-dim)] mb-1 flex items-center gap-1">
               <Radio className="w-3 h-3 text-[var(--accent)]" />
               DISPATCHES FILED
             </div>
-            <div className="text-2xl font-extrabold text-[#e6edf3]">
+            <div className="text-2xl font-extrabold text-[var(--text-main)]">
               {dispatchesCount}
             </div>
           </div>
 
-          <div className="p-4 border border-[#1b2536] bg-[#080d14] hud-chamfer">
-            <div className="text-[10px] text-[#6b7280] mb-1 flex items-center gap-1">
+          <div className="p-4 border border-[var(--border-subtle)] bg-[var(--bg-primary)] hud-chamfer">
+            <div className="text-[10px] text-[var(--text-dim)] mb-1 flex items-center gap-1">
               <Zap className="w-3 h-3 text-[var(--accent)]" />
               SIGNAL AMPLIFIED
             </div>
@@ -233,8 +226,8 @@ export default async function OperatorDossierPage({ params }: OperatorPageProps)
             </div>
           </div>
 
-          <div className="p-4 border border-[#1b2536] bg-[#080d14] hud-chamfer">
-            <div className="text-[10px] text-[#6b7280] mb-1 flex items-center gap-1">
+          <div className="p-4 border border-[var(--border-subtle)] bg-[var(--bg-primary)] hud-chamfer">
+            <div className="text-[10px] text-[var(--text-dim)] mb-1 flex items-center gap-1">
               <MessageSquare className="w-3 h-3 text-[#00f0ff]" />
               FIELD NOTES
             </div>
@@ -243,35 +236,34 @@ export default async function OperatorDossierPage({ params }: OperatorPageProps)
             </div>
           </div>
 
-          <div className="p-4 border border-[#1b2536] bg-[#080d14] hud-chamfer">
-            <div className="text-[10px] text-[#6b7280] mb-1 flex items-center gap-1">
-              <Award className="w-3 h-3 text-[#ffb454]" />
+          <div className="p-4 border border-[var(--border-subtle)] bg-[var(--bg-primary)] hud-chamfer">
+            <div className="text-[10px] text-[var(--text-dim)] mb-1 flex items-center gap-1">
+              <Award className="w-3 h-3 text-[var(--status-developing)]" />
               REPUTATION SCORE
             </div>
-            <div className="text-2xl font-extrabold text-[#ffb454]">
+            <div className="text-2xl font-extrabold text-[var(--status-developing)]">
               {reputationScore} PTS
             </div>
           </div>
         </div>
       </div>
 
-      {/* Operator Dispatches Archive Stream */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between border-b border-[#1f2638] pb-3">
-          <div className="flex items-center gap-2 text-sm font-bold text-[#e6edf3]">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
+          <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-main)]">
             <Terminal className="w-4 h-4 text-[var(--accent)]" />
             <span>
               // TRANSMISSION_ARCHIVE [@{displayName} // {dispatchesCount} DISPATCHES]
             </span>
           </div>
-          <span className="text-[10px] text-[#6b7280]">
+          <span className="text-[10px] text-[var(--text-dim)]">
             CLEARANCE: VERIFIED_PUBLIC
           </span>
         </div>
 
         {dispatchesCount === 0 ? (
-          <div className="p-12 border border-dashed border-[#1f2638] bg-[#0c1018] text-center hud-chamfer">
-            <p className="text-xs text-[#8b949e]">
+          <div className="p-12 border border-dashed border-[var(--border-subtle)] bg-[var(--bg-card)] text-center hud-chamfer">
+            <p className="text-xs text-[var(--text-dim)]">
               // NO VERIFIED DISPATCHES FILED UNDER THIS OPERATOR DOSSIER.
             </p>
           </div>

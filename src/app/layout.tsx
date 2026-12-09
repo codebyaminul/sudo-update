@@ -32,7 +32,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-[#0a0e14] text-[#e6edf3] font-mono selection:bg-[var(--accent)] selection:text-black">
+      <body className="min-h-full flex flex-col font-mono selection:bg-[var(--accent)] selection:text-black">
         <SessionProvider>
           <ThemeProvider>
             <CommandPalette />
@@ -41,7 +41,7 @@ export default function RootLayout({
               <TerminalHeader />
               <SectionNav />
               <LiveTicker />
-              <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+              <main className="flex-1 grid-container py-6">
                 {children}
               </main>
               <TerminalFooter />

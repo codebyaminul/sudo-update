@@ -35,7 +35,6 @@ export default function BoostButton({
 
     if (isPending) return;
 
-    // Optimistic state transition
     const previousState = hasBoosted;
     const previousCount = count;
     const nextState = !previousState;
@@ -58,7 +57,6 @@ export default function BoostButton({
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        // Rollback
         setHasBoosted(previousState);
         setCount(previousCount);
       } else {
@@ -81,7 +79,7 @@ export default function BoostButton({
       className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono border transition-all duration-150 cursor-pointer select-none active:scale-95 ${
         hasBoosted
           ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)] shadow-[0_0_10px_rgba(0,255,102,0.3)] text-phosphor-glow"
-          : "border-[#374151] text-[#9ca3af] bg-[#0b1017] hover:border-[var(--accent)]/60 hover:text-[var(--accent)] hover:bg-[#111722]"
+          : "border-[var(--border-bright)] text-[var(--text-dim)] bg-[var(--bg-card)] hover:border-[var(--accent)]/60 hover:text-[var(--accent)] hover:bg-[var(--bg-surface)]"
       }`}
       title={hasBoosted ? "Recall signal boost (b)" : "Amplify signal boost (b)"}
     >

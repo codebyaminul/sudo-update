@@ -2,12 +2,13 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Radio, X, Sparkles } from "lucide-react";
+import { Radio, X, AlertTriangle } from "lucide-react";
 
 interface TickerItem {
   id: string;
   category: string;
   title: string;
+  status?: "BREAKING" | "DEVELOPING" | "VERIFIED" | "UNCONFIRMED";
 }
 
 interface BroadcastTickerProps {
@@ -19,23 +20,39 @@ const DEFAULT_ITEMS: TickerItem[] = [
     id: "cmv2pm43o0002joizgulo4o12",
     category: "TECH",
     title: "Linux Kernel 6.14 Merges Real-Time PREEMPT_RT Mainline Support",
+    status: "VERIFIED",
   },
   {
     id: "cmv2pm4jy0004joiz9afsfrwt",
     category: "AI",
     title: "DeepMind Open-Sources AlphaGeometry 2 Verification Weights",
+    status: "DEVELOPING",
   },
   {
     id: "cmv2pm6cr000cjoizlowhxn28",
     category: "GLOBAL",
     title: "Subsea Quantum Key Distribution Cable Established Across English Channel",
+    status: "BREAKING",
   },
   {
     id: "cmv2pm5050006joiz0nk4xkod",
     category: "ESPORTS",
     title: "VCT Champions Grand Finals Smashes Global Peak Concurrent Viewership",
+    status: "VERIFIED",
   },
 ];
+
+function statusStyle(status: TickerItem["status"]) {
+  switch (status) {
+    case "DEVELOPING":
+      return "text-[var(--status-developing)] border-[var(--status-developing)]/40 bg-[var(--status-developing)]/10 animate-pulse";
+    case "UNCONFIRMED":
+      return "text-[var(--color-danger)] border-[var(--color-danger)]/50";
+    case "VERIFIED":
+    default:
+      return "text-[var(--status-verified)] border-[var(--status-verified)]/40 bg-[var(--status-verified)]/10";
+  }
+}
 
 export default function BroadcastTicker({ items = DEFAULT_ITEMS }: BroadcastTickerProps) {
   const [isVisible, setIsVisible] = useState(true);
@@ -43,10 +60,10 @@ export default function BroadcastTicker({ items = DEFAULT_ITEMS }: BroadcastTick
   if (!isVisible || items.length === 0) return null;
 
   return (
-    <div className="border-b border-[#1f2638] bg-[#070b12] text-xs font-mono select-none overflow-hidden relative">
+    <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-primary)] text-xs font-mono select-none overflow-hidden relative">
       <div className="flex items-center">
         {/* Static Prefix Tag */}
-        <div className="flex items-center gap-2 px-3 py-1.5 bg-[#0e1624] border-r border-[#1f2638] text-[var(--accent)] shrink-0 z-10 shadow-md">
+        <div className="flex items-center gap-2 px-3 py-1.5 bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] text-[var(--accent)] shrink-0 z-10 shadow-md">
           <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-ping" />
           <span className="font-extrabold tracking-wider text-[11px] text-phosphor-glow hidden sm:inline">
             NETWORK_BROADCAST
@@ -61,16 +78,23 @@ export default function BroadcastTicker({ items = DEFAULT_ITEMS }: BroadcastTick
           <div className="inline-block animate-marquee group-hover:[animation-play-state:paused] text-[11px]">
             {items.concat(items).map((item, idx) => (
               <span key={`${item.id}-${idx}`} className="inline-flex items-center mx-6">
-                <span className="text-[#00f0ff] font-bold mr-1.5">
+                {item.status && (
+                  <span
+                    className={`px-1.5 py-0.5 text-[9px] font-bold border rounded-md mr-2 ${statusStyle(item.status)}`}
+                  >
+                    [{item.status}]
+                  </span>
+                )}
+                <span className="text-[var(--text-dim)] font-bold mr-1.5">
                   [#{item.category}]
                 </span>
                 <Link
                   href={`/dispatch/${item.id}`}
-                  className="text-[#cad2dc] hover:text-[var(--accent)] transition-colors hover:underline"
+                  className="text-[var(--text-main)] hover:text-[var(--accent)] transition-colors hover:underline"
                 >
                   {item.title}
                 </Link>
-                <span className="text-[#32435e] mx-4 select-none">///</span>
+                <span className="text-[var(--text-dim)] mx-4 select-none">///</span>
               </span>
             ))}
           </div>
@@ -79,7 +103,7 @@ export default function BroadcastTicker({ items = DEFAULT_ITEMS }: BroadcastTick
         {/* Dismiss Button */}
         <button
           onClick={() => setIsVisible(false)}
-          className="px-2 py-1.5 text-[#6b7280] hover:text-[#ff5555] transition-colors border-l border-[#1f2638] bg-[#070b12] z-10 shrink-0 cursor-pointer"
+          className="px-2 py-1.5 text-[var(--text-dim)] hover:text-[var(--color-danger)] transition-colors border-l border-[var(--border-subtle)] bg-[var(--bg-primary)] z-10 shrink-0 cursor-pointer"
           title="Dismiss Live Broadcast"
           aria-label="Dismiss Live Broadcast"
         >

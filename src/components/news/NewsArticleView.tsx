@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck, AlertTriangle, Globe2, Clock, Sparkles, ExternalLink, History, HelpCircle, ArrowRight } from "lucide-react";
+import { ArrowLeft, ShieldCheck, AlertTriangle, Globe2, Clock, Sparkles, ExternalLink, History, HelpCircle, ArrowRight, Mail } from "lucide-react";
 import CategoryBadge from "@/components/ui/CategoryBadge";
 import BoostButton from "@/components/feed/BoostButton";
 import ShareCommandButton from "@/components/dispatch/ShareCommandButton";
@@ -26,9 +26,9 @@ function Cites({ cites }: { cites: number[] }) {
 }
 
 function confidenceLabel(c: number) {
-  if (c >= 85) return { text: "HIGH", color: "text-[#00ff66] border-[#00ff66]/40" };
-  if (c >= 65) return { text: "MEDIUM", color: "text-[#ffb454] border-[#ffb454]/40" };
-  return { text: "LOW", color: "text-[#ff5555] border-[#ff5555]/40" };
+  if (c >= 85) return { text: "HIGH", color: "text-[var(--status-verified)] border-[var(--status-verified)]/40" };
+  if (c >= 65) return { text: "MEDIUM", color: "text-[var(--status-developing)] border-[var(--status-developing)]/40" };
+  return { text: "LOW", color: "text-[var(--color-danger)] border-[var(--color-danger)]/40" };
 }
 
 export default function NewsArticleView({
@@ -76,7 +76,6 @@ export default function NewsArticleView({
     <article className="space-y-8">
       <script
         type="application/ld+json"
-        // JSON.stringify output with "<" escaped cannot break out of the script tag.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <script
@@ -84,7 +83,7 @@ export default function NewsArticleView({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c") }}
       />
       <ReadingProgress />
-      <div className="flex items-center justify-between text-xs text-[#8b949e] font-mono">
+      <div className="flex items-center justify-between text-xs text-[var(--text-dim)] font-mono">
         <nav aria-label="Breadcrumb" className="inline-flex items-center gap-2 py-1">
           <ArrowLeft className="w-3.5 h-3.5 text-[var(--accent)]" />
           <Link href="/" className="hover:text-[var(--accent)]">News</Link>
@@ -103,12 +102,12 @@ export default function NewsArticleView({
         <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
           <CategoryBadge category={post.category} />
           {developing && (
-            <span className="px-1.5 py-0.5 border border-[#ffb454]/50 text-[#ffb454] tracking-widest animate-pulse">● DEVELOPING</span>
+            <span className="px-1.5 py-0.5 border border-[var(--status-developing)]/50 text-[var(--status-developing)] tracking-widest animate-pulse">● DEVELOPING</span>
           )}
           {article.checks.singleSource ? (
-            <span className="px-1.5 py-0.5 border border-[#ff5555]/50 text-[#ff5555] tracking-widest">UNCONFIRMED · SINGLE SOURCE</span>
+            <span className="px-1.5 py-0.5 border border-[var(--status-unconfirmed)]/50 text-[var(--status-unconfirmed)] tracking-widest">UNCONFIRMED · SINGLE SOURCE</span>
           ) : (
-            <span className="px-1.5 py-0.5 border border-[#00ff66]/40 text-[#00ff66] tracking-widest">
+            <span className="px-1.5 py-0.5 border border-[var(--status-verified)]/40 text-[var(--status-verified)] tracking-widest">
               ✓ {article.sources.length} SOURCES
             </span>
           )}
@@ -117,15 +116,15 @@ export default function NewsArticleView({
           )}
         </div>
 
-        <h1 className="reading !text-3xl sm:!text-4xl !leading-tight font-extrabold tracking-tight text-white">{article.headline}</h1>
-        <p className="reading !text-lg sm:!text-xl text-[#c9d1d9]">
+        <h1 className="reading !text-3xl sm:!text-4xl !leading-tight font-extrabold tracking-tight text-[var(--text-main)]">{article.headline}</h1>
+        <p className="reading !text-lg sm:!text-xl text-[var(--text-dim)]">
           <strong className="text-[var(--accent)] font-semibold">Why it matters: </strong>
           {article.dek}
         </p>
 
-        <div className="font-mono text-[11px] text-[#8b949e] space-y-1.5 pt-2 border-t border-[#1f2638]">
+        <div className="font-mono text-[11px] text-[var(--text-dim)] space-y-1.5 pt-2 border-t border-[var(--border-subtle)]">
           <div>
-            By <span className="text-[#e6edf3]">Sudo Update AI Desk</span> · written by AI from {article.sources.length} source
+            By <span className="text-[var(--text-main)]">Sudo Update AI Desk</span> · written by AI from {article.sources.length} source
             {article.sources.length === 1 ? "" : "s"} · {minutes} min read
           </div>
           <div className="flex flex-wrap gap-x-3 gap-y-1">
@@ -139,7 +138,7 @@ export default function NewsArticleView({
           <div className="flex flex-wrap items-center gap-2">
             <Globe2 className="w-3 h-3" />
             {regions.map((r) => (
-              <span key={r} className="px-1.5 border border-[#2d3b55] text-[#c9d1d9]">{r}</span>
+              <span key={r} className="px-1.5 border border-[var(--border-bright)] text-[var(--text-main)]">{r}</span>
             ))}
             <span className={`px-1.5 border ${conf.color}`}>CONFIDENCE {conf.text} ({article.checks.confidence}%)</span>
           </div>
@@ -148,7 +147,7 @@ export default function NewsArticleView({
       </header>
 
       {/* ---------- Key points ---------- */}
-      <section className="measure border border-[#1f2638] bg-[#0c1018] p-5" aria-label="Key points">
+      <section className="measure border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5" aria-label="Key points">
         <h2 className="font-mono text-xs tracking-widest text-[var(--accent)] mb-3">KEY POINTS</h2>
         <ul className="reading space-y-2 list-none">
           {article.keyPoints.map((k, i) => (
@@ -189,7 +188,7 @@ export default function NewsArticleView({
       )}
 
       {article.tier === "BRIEF" && (
-        <p className="measure font-mono text-xs text-[#8b949e] border border-dashed border-[#2d3b55] p-3">
+        <p className="measure font-mono text-xs text-[var(--text-dim)] border border-dashed border-[var(--border-bright)] p-3">
           This is a short brief. A full article is written automatically once more outlets report on the story.
         </p>
       )}
@@ -202,7 +201,7 @@ export default function NewsArticleView({
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {article.perspectives.map((p, i) => (
-              <div key={i} className="border border-[#1f2638] bg-[#0c1018] p-4">
+              <div key={i} className="border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4">
                 <div className="font-mono text-[11px] text-[#59c2ff] mb-1">{p.region.toUpperCase()}</div>
                 <p className="reading !text-base">
                   {p.framing}
@@ -218,8 +217,8 @@ export default function NewsArticleView({
       {(article.unknowns.length > 0 || article.whatNext) && (
         <section className="measure grid gap-3 sm:grid-cols-2">
           {article.unknowns.length > 0 && (
-            <div className="border border-[#1f2638] p-4">
-              <h2 className="font-mono text-xs tracking-widest text-[#ffb454] mb-2 flex items-center gap-2">
+            <div className="border border-[var(--border-subtle)] p-4">
+              <h2 className="font-mono text-xs tracking-widest text-[var(--status-developing)] mb-2 flex items-center gap-2">
                 <HelpCircle className="w-4 h-4" /> WHAT WE DON&apos;T KNOW YET
               </h2>
               <ul className="reading !text-base space-y-1 list-disc pl-5">
@@ -230,7 +229,7 @@ export default function NewsArticleView({
             </div>
           )}
           {article.whatNext && (
-            <div className="border border-[#1f2638] p-4">
+            <div className="border border-[var(--border-subtle)] p-4">
               <h2 className="font-mono text-xs tracking-widest text-[#59c2ff] mb-2 flex items-center gap-2">
                 <ArrowRight className="w-4 h-4" /> WHAT HAPPENS NEXT
               </h2>
@@ -246,10 +245,10 @@ export default function NewsArticleView({
           <h2 className="font-mono text-xs tracking-widest text-[var(--accent)] mb-3 flex items-center gap-2">
             <History className="w-4 h-4" /> TIMELINE
           </h2>
-          <ol className="border-l border-[#2d3b55] pl-4 space-y-2">
+          <ol className="border-l border-[var(--border-bright)] pl-4 space-y-2">
             {article.timeline.map((t, i) => (
-              <li key={i} className="font-mono text-xs text-[#c9d1d9]">
-                <span className="text-[#8b949e]">{utcStamp(t.at)}</span> · {t.text}
+              <li key={i} className="font-mono text-xs text-[var(--text-main)]">
+                <span className="text-[var(--text-dim)]">{utcStamp(t.at)}</span> · {t.text}
               </li>
             ))}
           </ol>
@@ -268,12 +267,12 @@ export default function NewsArticleView({
                   href={s.url}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
-                  className="reading !text-sm text-[#e6edf3] hover:text-[var(--accent)] inline-flex items-start gap-1"
+                  className="reading !text-sm text-[var(--text-main)] hover:text-[var(--accent)] inline-flex items-start gap-1"
                 >
                   {s.title}
                   <ExternalLink className="w-3 h-3 mt-1 shrink-0" />
                 </a>
-                <div className="font-mono text-[11px] text-[#8b949e]">
+                <div className="font-mono text-[11px] text-[var(--text-dim)]">
                   {s.outlet} · {s.region} · {timeAgo(s.publishedAt)}
                 </div>
               </div>
@@ -283,8 +282,8 @@ export default function NewsArticleView({
       </section>
 
       {/* ---------- Transparency ---------- */}
-      <section className="measure border border-[#1f2638] bg-[#0b0f17] p-4 font-mono text-[11px] text-[#8b949e] space-y-2">
-        <div className="flex items-center gap-2 text-[#c9d1d9]">
+      <section className="measure border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 font-mono text-[11px] text-[var(--text-dim)] space-y-2">
+        <div className="flex items-center gap-2 text-[var(--text-main)]">
           <Sparkles className="w-3.5 h-3.5 text-[var(--accent)]" /> ABOUT THIS ARTICLE
         </div>
         <p>
@@ -293,7 +292,7 @@ export default function NewsArticleView({
           {article.checks.removedQuotes > 0 && ` ${article.checks.removedQuotes} unverifiable quote(s) were removed.`}
         </p>
         {article.checks.unverifiedNumbers.length > 0 && (
-          <p className="flex items-center gap-1 text-[#ffb454]">
+          <p className="flex items-center gap-1 text-[var(--status-developing)]">
             <AlertTriangle className="w-3.5 h-3.5" /> Figures not found verbatim in sources: {article.checks.unverifiedNumbers.join(", ")}
           </p>
         )}
@@ -307,18 +306,18 @@ export default function NewsArticleView({
       </section>
 
       <section className="measure space-y-2">
-        <h2 className="font-mono text-xs tracking-widest text-[#8b949e]">SHARE THIS STORY</h2>
+        <h2 className="font-mono text-xs tracking-widest text-[var(--text-dim)]">SHARE THIS STORY</h2>
         <ShareBar url={url} title={article.headline} />
       </section>
 
       {/* ---------- Related ---------- */}
       {related.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-mono text-xs tracking-widest text-[#8b949e]">MORE ON THIS TOPIC</h2>
+          <h2 className="font-mono text-xs tracking-widest text-[var(--text-dim)]">MORE ON THIS TOPIC</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {related.map((rel) => (
-              <Link key={rel.id} href={`/dispatch/${rel.id}`} className="p-4 border border-[#1a2333] bg-[#0c1018] hover:border-[var(--accent)] transition-colors group">
-                <div className="flex items-center justify-between text-[10px] text-[#6b7280] mb-2 font-mono">
+              <Link key={rel.id} href={`/dispatch/${rel.id}`} className="p-4 border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--accent)] transition-colors group">
+                <div className="flex items-center justify-between text-[10px] text-[var(--text-dim)] mb-2 font-mono">
                   <CategoryBadge category={rel.category} />
                   <span>{timeAgo(rel.createdAt)}</span>
                 </div>
@@ -328,6 +327,31 @@ export default function NewsArticleView({
           </div>
         </section>
       )}
+
+      {/* ---------- Newsletter ---------- */}
+      <section className="measure border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 space-y-3">
+        <div className="flex items-center gap-2">
+          <Mail className="w-4 h-4 text-[var(--accent)]" />
+          <h2 className="font-mono text-xs tracking-widest text-[var(--text-main)]">GET THE DAILY BRIEFING</h2>
+        </div>
+        <p className="reading !text-base text-[var(--text-dim)]">
+          The day&apos;s most important stories, each with sources and citations, delivered every morning.
+        </p>
+        <form className="flex gap-2" onSubmit={(e) => e.preventDefault()}>
+          <input
+            type="email"
+            placeholder="you@example.com"
+            className="flex-1 bg-[var(--bg-primary)] border border-[var(--border-subtle)] px-3 py-2 text-sm font-mono text-[var(--text-main)] placeholder-[var(--text-dim)] outline-none focus:border-[var(--accent)]"
+            aria-label="Email address"
+          />
+          <button
+            type="submit"
+            className="px-4 py-2 text-xs font-mono border border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)] hover:brightness-125 transition-all cursor-pointer"
+          >
+            [SUBSCRIBE]
+          </button>
+        </form>
+      </section>
     </article>
   );
 }

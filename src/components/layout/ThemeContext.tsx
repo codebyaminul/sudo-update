@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-export type TerminalTheme = "matrix" | "amber" | "cyan" | "synthwave";
+export type TerminalTheme = "matrix" | "amber" | "cyan" | "synthwave" | "paper";
 
 interface ThemeContextType {
   theme: TerminalTheme;

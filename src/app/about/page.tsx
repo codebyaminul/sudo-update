@@ -84,11 +84,11 @@ export default function AboutPage() {
     <div className="max-w-3xl mx-auto space-y-8">
       <header>
         <p className="font-mono text-xs text-[var(--accent)]">$ man sudo-update</p>
-        <h1 className="reading !text-3xl font-extrabold text-white mt-1">About Sudo Update & our editorial policy</h1>
+        <h1 className="reading !text-3xl font-extrabold text-[var(--text-main)] mt-1">About Sudo Update & our editorial policy</h1>
       </header>
       {sections.map((s) => (
         <section key={s.title}>
-          <h2 className="reading !text-xl font-bold text-white mb-2">{s.title}</h2>
+          <h2 className="reading !text-xl font-bold text-[var(--text-main)] mb-2">{s.title}</h2>
           <p className="reading">{s.body}</p>
         </section>
       ))}

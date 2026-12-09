@@ -143,7 +143,6 @@ async function getPostData(
         hasBoosted: Boolean(dbPost.boosts && dbPost.boosts.length > 0),
       };
 
-      // Fetch 3 related posts from same category
       const related = await prisma.post.findMany({
         where: {
           category: dbPost.category,
@@ -166,7 +165,6 @@ async function getPostData(
     console.error("Database lookup error:", err);
   }
 
-  // Fallback to demo data
   const demoPost = DEMO_POSTS.find((p) => p.id === id);
   if (demoPost) {
     const related = DEMO_POSTS.filter(
@@ -230,57 +228,53 @@ export default async function DispatchDetailPage({ params }: DispatchPageProps) 
 
   return (
     <article className="space-y-8 font-mono select-none">
-      {/* Navigation Breadcrumb */}
-      <div className="flex items-center justify-between text-xs text-[#8b949e]">
+      <div className="flex items-center justify-between text-xs text-[var(--text-dim)]">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 hover:text-[var(--accent)] transition-colors py-1 px-2 border border-transparent hover:border-[#1f2638] bg-[#090d14]"
+          className="inline-flex items-center gap-2 hover:text-[var(--accent)] transition-colors py-1 px-2 border border-transparent hover:border-[var(--border-subtle)] bg-[var(--bg-surface)]"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-[var(--accent)]" />
           <span>guest@sudoupdate:~$ cd /dispatches // RETURN</span>
         </Link>
-        <span className="text-[11px] text-[#4b5563] hidden sm:inline">
+        <span className="text-[11px] text-[var(--text-dim)] hidden sm:inline">
           PACKET_ID: {post.id}
         </span>
       </div>
 
-      {/* Main Dispatch Terminal Header Box */}
-      <div className="border border-[#1f2638] bg-[#0c1018] p-6 sm:p-8 hud-chamfer-top space-y-4 relative overflow-hidden">
+      <div className="border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 sm:p-8 hud-chamfer-top space-y-4 relative overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2 flex-wrap">
             <CategoryBadge category={post.category} />
-            <span className="text-[#32435e]">|</span>
+            <span className="text-[var(--text-dim)]">|</span>
             <span className="flex items-center gap-1.5 text-[var(--accent)] font-bold">
               <ShieldCheck className="w-3.5 h-3.5" />
               STATUS: ROOT_VERIFIED
             </span>
-            <span className="text-[#32435e]">|</span>
-            <span className="flex items-center gap-1 text-[#6b7280]">
-              <Clock className="w-3.5 h-3.5 text-[#4b5563]" />
+            <span className="text-[var(--text-dim)]">|</span>
+            <span className="flex items-center gap-1 text-[var(--text-dim)]">
+              <Clock className="w-3.5 h-3.5 text-[var(--text-dim)]" />
               {formatTerminalDate(post.createdAt)}
             </span>
           </div>
 
           <Link
             href={`/operator/${post.author?.id || post.authorId || "root"}`}
-            className="flex items-center gap-1.5 text-[#9ca3af] hover:text-[var(--accent)] transition-colors"
+            className="flex items-center gap-1.5 text-[var(--text-dim)] hover:text-[var(--accent)] transition-colors"
             title={`Inspect @${authorName} dossier`}
           >
             <User className="w-3.5 h-3.5 text-[var(--accent)]" />
             <span>TRANSMITTED BY:</span>
-            <span className="text-[#e6edf3] font-bold hover:underline">
+            <span className="text-[var(--text-main)] font-bold hover:underline">
               @{authorName}
             </span>
           </Link>
         </div>
 
-        {/* Title */}
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#e6edf3] leading-tight tracking-tight">
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[var(--text-main)] leading-tight tracking-tight">
           {post.title}
         </h1>
 
-        {/* Action HUD: Boost, Source Link, Share Command */}
-        <div className="pt-4 border-t border-[#1f2638] flex flex-wrap items-center justify-between gap-4">
+        <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <BoostButton
               postId={post.id}
@@ -291,7 +285,7 @@ export default async function DispatchDetailPage({ params }: DispatchPageProps) 
               href={post.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border border-[#2d3b55] bg-[#111724] text-[#00f0ff] hover:border-[#00f0ff] transition-all cursor-pointer shadow-[0_0_8px_rgba(0,240,255,0.15)]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border border-[var(--border-bright)] bg-[var(--bg-surface)] text-[#00f0ff] hover:border-[#00f0ff] transition-all cursor-pointer shadow-[0_0_8px_rgba(0,240,255,0.15)]"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>[ ACCESS RAW SOURCE ↗ ]</span>
@@ -305,9 +299,8 @@ export default async function DispatchDetailPage({ params }: DispatchPageProps) 
         </div>
       </div>
 
-      {/* Featured Graphic if present */}
       {post.imageUrl && (
-        <div className="border border-[#1f2638] bg-[#0c1018] overflow-hidden hud-chamfer">
+        <div className="border border-[var(--border-subtle)] bg-[var(--bg-card)] overflow-hidden hud-chamfer">
           <TerminalImage
             src={post.imageUrl}
             alt={post.title}
@@ -316,29 +309,26 @@ export default async function DispatchDetailPage({ params }: DispatchPageProps) 
         </div>
       )}
 
-      {/* Dispatch Intelligence Briefing Content */}
-      <div className="border border-[#1f2638] bg-[#0b0f17] p-6 sm:p-8 hud-chamfer space-y-6">
-        <div className="flex items-center justify-between border-b border-[#1a2333] pb-3 text-xs text-[#8b949e]">
+      <div className="border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 sm:p-8 hud-chamfer space-y-6">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3 text-xs text-[var(--text-dim)]">
           <div className="flex items-center gap-2">
             <FileText className="w-4 h-4 text-[var(--accent)]" />
-            <span className="font-bold text-[#e6edf3]">
+            <span className="font-bold text-[var(--text-main)]">
               // DEBRIEF_PAYLOAD_CONTENT
             </span>
           </div>
-          <div className="flex items-center gap-3 text-[11px] text-[#6b7280]">
+          <div className="flex items-center gap-3 text-[11px] text-[var(--text-dim)]">
             <span>{wordCount} WORDS</span>
-            <span className="text-[#32435e]">|</span>
+            <span className="text-[var(--text-dim)]">|</span>
             <span>{post.content.length} CHARS</span>
           </div>
         </div>
 
-        {/* Content Body */}
-        <div className="text-sm sm:text-base text-[#d1d5db] leading-relaxed whitespace-pre-line space-y-4">
+        <div className="text-sm sm:text-base text-[var(--text-main)] leading-relaxed whitespace-pre-line space-y-4">
           {post.content}
         </div>
 
-        {/* Cryptographic verification footer */}
-        <div className="pt-4 border-t border-[#1a2333] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#4b5563]">
+        <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[var(--text-dim)]">
           <div className="flex items-center gap-2">
             <Cpu className="w-3 h-3 text-[var(--accent)]" />
             <span>HASH: {simulatedHash}</span>
@@ -347,10 +337,9 @@ export default async function DispatchDetailPage({ params }: DispatchPageProps) 
         </div>
       </div>
 
-      {/* Related Dispatches */}
       {related.length > 0 && (
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-xs text-[#8b949e] border-b border-[#1f2638] pb-2">
+          <div className="flex items-center gap-2 text-xs text-[var(--text-dim)] border-b border-[var(--border-subtle)] pb-2">
             <Terminal className="w-3.5 h-3.5 text-[var(--accent)]" />
             <span>
               // CORRELATED_INTELLIGENCE [CATEGORY: {post.category}]
@@ -361,18 +350,18 @@ export default async function DispatchDetailPage({ params }: DispatchPageProps) 
               <Link
                 key={rel.id}
                 href={`/dispatch/${rel.id}`}
-                className="p-4 border border-[#1a2333] bg-[#0c1018] hover:border-[var(--accent)] transition-all hud-chamfer flex flex-col justify-between group"
+                className="p-4 border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--accent)] transition-all hud-chamfer flex flex-col justify-between group"
               >
                 <div>
-                  <div className="flex items-center justify-between text-[10px] text-[#6b7280] mb-2">
+                  <div className="flex items-center justify-between text-[10px] text-[var(--text-dim)] mb-2">
                     <CategoryBadge category={rel.category} />
                     <span>{formatTerminalDate(rel.createdAt)}</span>
                   </div>
-                  <h4 className="text-xs font-bold text-[#e6edf3] group-hover:text-[var(--accent)] transition-colors line-clamp-2 leading-snug mb-2">
+                  <h4 className="text-xs font-bold text-[var(--text-main)] group-hover:text-[var(--accent)] transition-colors line-clamp-2 leading-snug mb-2">
                     {rel.title}
                   </h4>
                 </div>
-                <div className="pt-2 border-t border-[#161d2a] text-[10px] text-[#8b949e] flex items-center justify-between">
+                <div className="pt-2 border-t border-[var(--border-subtle)] text-[10px] text-[var(--text-dim)] flex items-center justify-between">
                   <span>[ ▲ {rel._count?.boosts ?? 0} SIGNAL ]</span>
                   <span className="text-[var(--accent)]">&gt; INSPECT</span>
                 </div>
@@ -382,7 +371,6 @@ export default async function DispatchDetailPage({ params }: DispatchPageProps) 
         </div>
       )}
 
-      {/* Interactive Field Notes Comment Thread */}
       <CommentSection
         postId={post.id}
         initialComments={post.comments || []}

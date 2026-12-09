@@ -89,29 +89,27 @@ export default function CommentSection({
 
   return (
     <section id="comments" className="mt-12 space-y-6 font-mono select-none">
-      {/* Section Header */}
-      <div className="flex items-center justify-between border-b border-[#1f2638] pb-3">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
         <div className="flex items-center gap-2">
           <MessageSquare className="w-4 h-4 text-[var(--accent)]" />
-          <h2 className="text-sm font-bold tracking-wider text-[#e6edf3]">
+          <h2 className="text-sm font-bold tracking-wider text-[var(--text-main)]">
             // OPERATOR_FIELD_NOTES{" "}
             <span className="text-[var(--accent)] text-phosphor-glow">
               [{comments.length} LOGS]
             </span>
           </h2>
         </div>
-        <span className="text-[10px] text-[#6b7280]">
+        <span className="text-[10px] text-[var(--text-dim)]">
           CLEARANCE: ENCRYPTED_THREAD
         </span>
       </div>
 
-      {/* Input Box: Compose Transmission */}
       {session?.user ? (
         <form
           onSubmit={handleSubmit}
-          className="border border-[#1f2638] bg-[#0c1018] p-4 hud-chamfer-top space-y-3"
+          className="border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 hud-chamfer-top space-y-3"
         >
-          <div className="flex items-center justify-between text-xs text-[#8b949e]">
+          <div className="flex items-center justify-between text-xs text-[var(--text-dim)]">
             <div className="flex items-center gap-1.5 text-[var(--accent)]">
               <Terminal className="w-3.5 h-3.5" />
               <span>
@@ -119,13 +117,13 @@ export default function CommentSection({
                 @sudoupdate:~$ append_intel
               </span>
             </div>
-            <span className="text-[11px] text-[#4b5563]">
+            <span className="text-[11px] text-[var(--text-dim)]">
               {newContent.length}/1500 BYTES
             </span>
           </div>
 
           {error && (
-            <div className="p-2.5 bg-[#ff5555]/10 border border-[#ff5555] text-[#ff5555] text-xs flex items-center gap-2">
+            <div className="p-2.5 bg-[var(--color-danger)]/10 border border-[var(--color-danger)] text-[var(--color-danger)] text-xs flex items-center gap-2">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
               <span>{error}</span>
             </div>
@@ -138,11 +136,11 @@ export default function CommentSection({
             rows={3}
             maxLength={1500}
             required
-            className="w-full bg-[#080c12] border border-[#1a2333] focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] p-3 text-xs text-[#e6edf3] placeholder-[#4b5563] outline-none transition-all resize-y"
+            className="w-full bg-[var(--bg-primary)] border border-[var(--border-subtle)] focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] p-3 text-xs text-[var(--text-main)] placeholder-[var(--text-dim)] outline-none transition-all resize-y"
           />
 
           <div className="flex items-center justify-between pt-1">
-            <span className="text-[10px] text-[#6b7280]">
+            <span className="text-[10px] text-[var(--text-dim)]">
               &gt; Transmission is signed with your operator key
             </span>
             <button
@@ -158,8 +156,8 @@ export default function CommentSection({
           </div>
         </form>
       ) : (
-        <div className="border border-dashed border-[#1f2638] bg-[#0c1018] p-6 text-center hud-chamfer">
-          <p className="text-xs text-[#8b949e] mb-3">
+        <div className="border border-dashed border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 text-center hud-chamfer">
+          <p className="text-xs text-[var(--text-dim)] mb-3">
             [ ACCESS RESTRICTED: OPERATOR SESSION REQUIRED TO TRANSMIT INTEL NOTES ]
           </p>
           <Link
@@ -172,10 +170,9 @@ export default function CommentSection({
         </div>
       )}
 
-      {/* Transmission Logs List */}
       <div className="space-y-4">
         {comments.length === 0 ? (
-          <div className="p-8 border border-[#161d2b] bg-[#090d14] text-center text-[#6b7280] text-xs">
+          <div className="p-8 border border-[var(--border-subtle)] bg-[var(--bg-card)] text-center text-[var(--text-dim)] text-xs">
             // NO FIELD TRANSMISSIONS RECORDED. BE THE FIRST OPERATOR TO LOG
             INTEL.
           </div>
@@ -189,14 +186,13 @@ export default function CommentSection({
             return (
               <div
                 key={comment.id}
-                className="border border-[#1a2333] bg-[#0b1018] p-4 hud-chamfer space-y-2 hover:border-[#2d3b55] transition-colors"
+                className="border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 hud-chamfer space-y-2 hover:border-[var(--border-bright)] transition-colors"
               >
-                {/* Comment Metadata Bar */}
-                <div className="flex items-center justify-between text-[11px] border-b border-[#141b27] pb-2">
+                <div className="flex items-center justify-between text-[11px] border-b border-[var(--border-subtle)] pb-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     <Link
                       href={`/operator/${comment.author?.id || comment.authorId || "root"}`}
-                      className="flex items-center gap-1 text-[#e6edf3] font-bold hover:text-[var(--accent)] transition-colors"
+                      className="flex items-center gap-1 text-[var(--text-main)] font-bold hover:text-[var(--accent)] transition-colors"
                       title={`Inspect @${authorName} dossier`}
                     >
                       <User className="w-3 h-3 text-[var(--accent)]" />
@@ -205,28 +201,28 @@ export default function CommentSection({
                     <span
                       className={`text-[9px] px-1 py-0.2 border ${
                         comment.author?.isAdmin
-                          ? "border-[#ff5555] text-[#ff5555] bg-[#ff5555]/10"
+                          ? "border-[var(--color-danger)] text-[var(--color-danger)] bg-[var(--color-danger)]/10"
                           : "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)]"
                       }`}
                     >
                       {comment.author?.isAdmin ? "ROOT" : "OP"}
                     </span>
-                    <span className="text-[#32435e]">|</span>
-                    <span className="flex items-center gap-1 text-[#6b7280]">
-                      <Clock className="w-3 h-3 text-[#4b5563]" />
+                    <span className="text-[var(--text-dim)]">|</span>
+                    <span className="flex items-center gap-1 text-[var(--text-dim)]">
+                      <Clock className="w-3 h-3 text-[var(--text-dim)]" />
                       {formatTerminalDate(comment.createdAt)}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-[#4b5563]">
+                    <span className="text-[10px] text-[var(--text-dim)]">
                       #log_{comment.id.slice(-6)}
                     </span>
                     {canPurge && (
                       <button
                         onClick={() => handleDelete(comment.id)}
                         disabled={deletingId === comment.id}
-                        className="text-[#6b7280] hover:text-[#ff5555] transition-colors p-1"
+                        className="text-[var(--text-dim)] hover:text-[var(--color-danger)] transition-colors p-1"
                         title="Purge transmission log"
                         aria-label="Purge transmission log"
                       >
@@ -236,8 +232,7 @@ export default function CommentSection({
                   </div>
                 </div>
 
-                {/* Comment Body */}
-                <div className="text-xs text-[#cad2dc] leading-relaxed whitespace-pre-line pt-1">
+                <div className="text-xs text-[var(--text-main)] leading-relaxed whitespace-pre-line pt-1">
                   {comment.content}
                 </div>
               </div>

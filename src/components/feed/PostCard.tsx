@@ -20,10 +20,10 @@ export default function PostCard({ post, isFocused, cardId }: PostCardProps) {
   return (
     <article
       id={cardId}
-      className={`flex flex-col bg-[#0d131d] border transition-all duration-200 overflow-hidden group hud-chamfer relative ${
+      className={`flex flex-col bg-[var(--bg-card)] border transition-all duration-200 overflow-hidden group hud-chamfer relative ${
         isFocused
-          ? "border-[var(--accent)] shadow-[0_0_25px_rgba(0,255,102,0.25)] ring-1 ring-[var(--accent)] bg-[#0f1724]"
-          : "border-[#1d273a] hover:border-[var(--accent)] hover:shadow-[0_0_20px_rgba(0,255,102,0.12)]"
+          ? "border-[var(--accent)] shadow-[0_0_25px_rgba(0,255,102,0.25)] ring-1 ring-[var(--accent)]"
+          : "border-[var(--border-subtle)] hover:border-[var(--accent)] hover:shadow-[0_0_20px_rgba(0,255,102,0.12)]"
       }`}
     >
       {/* Top Corner HUD accent mark */}
@@ -35,7 +35,7 @@ export default function PostCard({ post, isFocused, cardId }: PostCardProps) {
       />
 
       {/* Terminal Card Header */}
-      <div className="flex items-center justify-between px-3.5 py-2 bg-[#101724] border-b border-[#1d273a] text-[11px] font-mono text-[#8b949e]">
+      <div className="flex items-center justify-between px-3.5 py-2 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-[11px] font-mono text-[var(--text-dim)]">
         <div className="flex items-center gap-2">
           <CategoryBadge category={post.category} />
           {isFocused && (
@@ -43,15 +43,15 @@ export default function PostCard({ post, isFocused, cardId }: PostCardProps) {
               [FOCUSED]
             </span>
           )}
-          <span className="text-[#32435e] select-none">|</span>
-          <span className="flex items-center gap-1 text-[#6b7280]">
-            <Clock className="w-3 h-3 text-[#4b5563]" />
+          <span className="text-[var(--text-dim)] select-none">|</span>
+          <span className="flex items-center gap-1 text-[var(--text-dim)]">
+            <Clock className="w-3 h-3 text-[var(--text-dim)]" />
             {formatTerminalDate(post.createdAt)}
           </span>
         </div>
         <Link
           href={`/operator/${post.author?.id || post.authorId || "root"}`}
-          className="flex items-center gap-1 text-[#9ca3af] hover:text-[var(--accent)] transition-colors"
+          className="flex items-center gap-1 text-[var(--text-dim)] hover:text-[var(--accent)] transition-colors"
           title={`Inspect @${authorName} dossier`}
         >
           <User className="w-3 h-3 text-[var(--accent)]" />
@@ -72,7 +72,7 @@ export default function PostCard({ post, isFocused, cardId }: PostCardProps) {
               className={`text-base font-bold font-mono transition-colors line-clamp-2 mb-2 leading-snug flex items-start gap-1.5 ${
                 isFocused
                   ? "text-[var(--accent)] text-phosphor-glow"
-                  : "text-[#e6edf3] group-hover:text-[var(--accent)]"
+                  : "text-[var(--text-main)] group-hover:text-[var(--accent)]"
               }`}
             >
               {isFocused && (
@@ -82,13 +82,13 @@ export default function PostCard({ post, isFocused, cardId }: PostCardProps) {
             </h2>
           </Link>
 
-          <p className="text-xs font-mono text-[#8b949e] line-clamp-3 mb-4 leading-relaxed whitespace-pre-line">
+          <p className="text-xs font-mono text-[var(--text-dim)] line-clamp-3 mb-4 leading-relaxed whitespace-pre-line">
             {post.content}
           </p>
         </div>
 
         {/* Footer info: Boost Signal, Comments & Source Link */}
-        <div className="pt-3 border-t border-[#1d273a] flex items-center justify-between gap-2 flex-wrap">
+        <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
             <BoostButton
               postId={post.id}
@@ -97,7 +97,7 @@ export default function PostCard({ post, isFocused, cardId }: PostCardProps) {
             />
             <Link
               href={`/dispatch/${post.id}#comments`}
-              className="flex items-center gap-1 text-[11px] font-mono text-[#8b949e] hover:text-[var(--accent)] transition-colors px-2 py-1 border border-[#1f2638] hover:border-[var(--accent)] bg-[#0c1018]"
+              className="flex items-center gap-1 text-[11px] font-mono text-[var(--text-dim)] hover:text-[var(--accent)] transition-colors px-2 py-1 border border-[var(--border-subtle)] hover:border-[var(--accent)] bg-[var(--bg-primary)]"
               title="View Operator Field Notes"
             >
               <MessageSquare className="w-3 h-3" />
@@ -107,7 +107,7 @@ export default function PostCard({ post, isFocused, cardId }: PostCardProps) {
 
           <div className="flex items-center gap-2">
             <SourceBadge url={post.sourceUrl} />
-            <span className="text-[10px] font-mono text-[#4b5563] hidden sm:inline select-none">
+            <span className="text-[10px] font-mono text-[var(--text-dim)] hidden sm:inline select-none">
               #{post.id.slice(-6)}
             </span>
           </div>

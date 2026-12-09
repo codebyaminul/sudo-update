@@ -109,13 +109,12 @@ export default function ModerationTable({
 
   return (
     <div className="space-y-4 font-mono">
-      {/* Toast Notification */}
       {notification && (
         <div
           className={`p-3 border text-xs flex items-center justify-between ${
             notification.type === "success"
-              ? "bg-[#00ff66]/10 border-[#00ff66] text-[#00ff66]"
-              : "bg-[#ff5555]/10 border-[#ff5555] text-[#ff5555]"
+              ? "bg-[var(--accent-muted)] border-[var(--accent)] text-[var(--accent)]"
+              : "bg-[var(--color-danger)]/10 border-[var(--color-danger)] text-[var(--color-danger)]"
           }`}
         >
           <div className="flex items-center gap-2">
@@ -136,19 +135,19 @@ export default function ModerationTable({
       )}
 
       {posts.length === 0 ? (
-        <div className="border border-dashed border-[#1f2937] bg-[#0c1018] p-12 text-center">
-          <p className="text-sm text-[#00ff66] font-bold">
+        <div className="border border-dashed border-[var(--border-subtle)] bg-[var(--bg-card)] p-12 text-center">
+          <p className="text-sm text-[var(--accent)] font-bold">
             [ MODERATION_BUFFER_CLEAR: ZERO_PENDING_DISPATCHES ]
           </p>
-          <p className="text-xs text-[#8b949e] mt-2">
+          <p className="text-xs text-[var(--text-dim)] mt-2">
             All submitted intelligence packets have been triaged by root. New submissions will appear here automatically.
           </p>
         </div>
       ) : (
-        <div className="border border-[#1f2638] overflow-x-auto bg-[#0c1018] hud-chamfer">
+        <div className="border border-[var(--border-subtle)] overflow-x-auto bg-[var(--bg-card)] hud-chamfer">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#1f2937] bg-[#111620] text-[#8b949e] uppercase tracking-wider">
+              <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-dim)] uppercase tracking-wider">
                 <th className="p-3 w-16">Preview</th>
                 <th className="p-3">Headline & Source</th>
                 <th className="p-3">Category</th>
@@ -158,7 +157,7 @@ export default function ModerationTable({
                 <th className="p-3 text-right">Quick Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1f2937]">
+            <tbody className="divide-y divide-[var(--border-subtle)]">
               {posts.map((post) => {
                 const isItemLoading = loadingId === post.id;
                 const authorDisplay =
@@ -167,9 +166,8 @@ export default function ModerationTable({
                 return (
                   <tr
                     key={post.id}
-                    className="hover:bg-[#131924] transition-colors"
+                    className="hover:bg-[var(--bg-surface)] transition-colors"
                   >
-                    {/* Media Preview */}
                     <td className="p-3 align-top">
                       <div className="w-16 h-12">
                         <TerminalImage
@@ -180,38 +178,32 @@ export default function ModerationTable({
                       </div>
                     </td>
 
-                    {/* Headline, Content & Source */}
                     <td className="p-3 align-top max-w-md">
-                      <div className="font-bold text-[#e5e7eb] mb-1">
+                      <div className="font-bold text-[var(--text-main)] mb-1">
                         {post.title}
                       </div>
-                      <p className="text-[#8b949e] text-[11px] line-clamp-2 mb-2">
+                      <p className="text-[var(--text-dim)] text-[11px] line-clamp-2 mb-2">
                         {post.content}
                       </p>
                       <SourceBadge url={post.sourceUrl} />
                     </td>
 
-                    {/* Category */}
                     <td className="p-3 align-top whitespace-nowrap">
                       <CategoryBadge category={post.category} />
                     </td>
 
-                    {/* Submitter */}
-                    <td className="p-3 align-top whitespace-nowrap text-[#9ca3af]">
+                    <td className="p-3 align-top whitespace-nowrap text-[var(--text-dim)]">
                       @{authorDisplay}
                     </td>
 
-                    {/* Timestamp */}
-                    <td className="p-3 align-top whitespace-nowrap text-[#6b7280]">
+                    <td className="p-3 align-top whitespace-nowrap text-[var(--text-dim)]">
                       {formatTerminalDate(post.createdAt)}
                     </td>
 
-                    {/* Status */}
                     <td className="p-3 align-top whitespace-nowrap">
                       <StatusBadge status={post.status} />
                     </td>
 
-                    {/* Actions */}
                     <td className="p-3 align-top text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
                         <Button
@@ -221,7 +213,7 @@ export default function ModerationTable({
                           disabled={isItemLoading}
                           title="Approve & Publish to Public Feed"
                         >
-                          <Check className="w-3.5 h-3.5 text-[#00ff66]" />
+                          <Check className="w-3.5 h-3.5 text-[var(--accent)]" />
                           <span>APPROVE</span>
                         </Button>
 
@@ -243,7 +235,7 @@ export default function ModerationTable({
                           disabled={isItemLoading}
                           title="Reject and drop packet"
                         >
-                          <X className="w-3.5 h-3.5 text-[#ff5555]" />
+                          <X className="w-3.5 h-3.5 text-[var(--color-danger)]" />
                           <span>REJECT</span>
                         </Button>
                       </div>
@@ -256,7 +248,6 @@ export default function ModerationTable({
         </div>
       )}
 
-      {/* Inline Edit Modal */}
       {activeEditingPost && (
         <EditPostModal
           post={activeEditingPost}

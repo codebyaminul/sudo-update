@@ -30,14 +30,14 @@ export default function TerminalImage({
   if (!src || hasError) {
     return (
       <div
-        className={`w-full ${aspectClass} bg-[#0e131b] border border-[#1f2937] flex flex-col items-center justify-center text-[#4b5563] p-4 select-none ${className}`}
+        className={`w-full ${aspectClass} bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col items-center justify-center text-[var(--text-dim)] p-4 select-none ${className}`}
       >
         {src ? (
-          <ImageOff className="w-8 h-8 text-[#ef4444]/60 mb-2" />
+          <ImageOff className="w-8 h-8 text-[var(--color-danger)]/60 mb-2" />
         ) : (
-          <Terminal className="w-8 h-8 text-[#00ff66]/40 mb-2" />
+          <Terminal className="w-8 h-8 text-[var(--accent)]/40 mb-2" />
         )}
-        <span className="text-[11px] font-mono tracking-widest uppercase text-center text-[#9ca3af]">
+        <span className="text-[11px] font-mono tracking-widest uppercase text-center text-[var(--text-dim)]">
           {src ? "[ PACKET_PAYLOAD: IMG_LOAD_ERROR ]" : "[ NO_GRAPHIC_ATTACHED ]"}
         </span>
       </div>
@@ -46,11 +46,11 @@ export default function TerminalImage({
 
   return (
     <div
-      className={`relative w-full ${aspectClass} bg-[#0e131b] border border-[#1f2937] overflow-hidden group ${className}`}
+      className={`relative w-full ${aspectClass} bg-[var(--bg-surface)] border border-[var(--border-subtle)] overflow-hidden group ${className}`}
     >
       {isLoading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-[#0e131b] z-10">
-          <span className="text-[11px] font-mono text-[#00ff66]/70 animate-pulse">
+        <div className="absolute inset-0 flex items-center justify-center bg-[var(--bg-surface)] z-10">
+          <span className="text-[11px] font-mono text-[var(--accent)]/70 animate-pulse">
             [ DECODING_BUFFER... ]
           </span>
         </div>
@@ -65,7 +65,7 @@ export default function TerminalImage({
         onLoad={() => setIsLoading(false)}
         className="object-cover transition-opacity duration-300 filter group-hover:brightness-105"
       />
-      <div className="absolute top-1 left-1 px-1.5 py-0.5 bg-black/80 border border-[#1f2937] text-[9px] font-mono text-[#00ff66]/80 backdrop-blur-xs pointer-events-none">
+      <div className="absolute top-1 left-1 px-1.5 py-0.5 bg-black/80 border border-[var(--border-subtle)] text-[9px] font-mono text-[var(--accent)]/80 backdrop-blur-xs pointer-events-none">
         RAW_PAYLOAD
       </div>
     </div>
