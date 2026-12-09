@@ -13,6 +13,8 @@ import BoostButton from "@/components/feed/BoostButton";
 import CommentSection from "@/components/dispatch/CommentSection";
 import ShareCommandButton from "@/components/dispatch/ShareCommandButton";
 import { formatTerminalDate } from "@/lib/utils";
+import NewsArticleView from "@/components/news/NewsArticleView";
+import { isStoredArticle } from "@/lib/article";
 import { PostWithAuthor } from "@/types";
 import {
   Terminal,
@@ -44,6 +46,7 @@ export async function generateMetadata({
       select: {
         title: true,
         content: true,
+        dek: true,
         category: true,
         author: { select: { name: true, email: true } },
         _count: { select: { boosts: true } },
@@ -51,7 +54,7 @@ export async function generateMetadata({
     });
     if (post) {
       title = `${post.title} // sudo update`;
-      description = post.content.slice(0, 160);
+      description = (post.dek || post.content).slice(0, 160);
       const author = post.author?.name || post.author?.email || "anonymous_operator";
       ogImageUrl = `/api/og?title=${encodeURIComponent(post.title)}&category=${post.category}&author=${encodeURIComponent(author)}&boosts=${post._count?.boosts ?? 0}`;
     }
@@ -206,6 +209,17 @@ export default async function DispatchDetailPage({ params }: DispatchPageProps) 
 
   if (!post) {
     notFound();
+  }
+
+  if (post.origin === "AI" && isStoredArticle(post.article)) {
+    return (
+      <div className="space-y-10">
+        <NewsArticleView post={post} article={post.article} related={related} />
+        <div id="comments">
+          <CommentSection postId={post.id} initialComments={post.comments || []} />
+        </div>
+      </div>
+    );
   }
 
   const authorName = post.author?.name || post.author?.email || "anonymous_operator";

@@ -1,6 +1,7 @@
 import React from "react";
 import { PostCategory } from "@prisma/client";
 import { cn } from "@/lib/utils";
+import { CATEGORY_LABELS } from "@/types";
 
 interface CategoryBadgeProps {
   category: PostCategory;
@@ -18,6 +19,11 @@ export default function CategoryBadge({
     CINEMA: "text-[#ffb454] border-[#ffb454]/50 bg-[#ffb454]/10 shadow-[0_0_8px_rgba(255,180,84,0.2)]",
     SPORTS: "text-[#bd93f9] border-[#bd93f9]/50 bg-[#bd93f9]/10 shadow-[0_0_8px_rgba(189,147,249,0.2)]",
     GLOBAL_NEWS: "text-[#f1fa8c] border-[#f1fa8c]/50 bg-[#f1fa8c]/10 shadow-[0_0_8px_rgba(241,250,140,0.2)]",
+    SCIENCE: "text-[#8be9fd] border-[#8be9fd]/50 bg-[#8be9fd]/10",
+    BUSINESS: "text-[#ffd479] border-[#ffd479]/50 bg-[#ffd479]/10",
+    CLIMATE: "text-[#50fa7b] border-[#50fa7b]/50 bg-[#50fa7b]/10",
+    HEALTH: "text-[#ff79c6] border-[#ff79c6]/50 bg-[#ff79c6]/10",
+    CYBERSECURITY: "text-[#ff5555] border-[#ff5555]/50 bg-[#ff5555]/10",
   };
 
   return (
@@ -28,7 +34,7 @@ export default function CategoryBadge({
         className
       )}
     >
-      #{category}
+      #{CATEGORY_LABELS[category] ?? category}
     </span>
   );
 }

@@ -10,6 +10,7 @@ import { PostWithAuthor } from "@/types";
 import { DEMO_POSTS } from "@/lib/mock-data";
 import { getCurrentUser } from "@/lib/auth-utils";
 import Link from "next/link";
+import NewsFront from "@/components/news/NewsFront";
 
 export const revalidate = 60;
 
@@ -140,26 +141,26 @@ export default async function HomePage({ searchParams }: PageProps) {
   return (
     <div className="space-y-6">
       {/* Terminal Hero / Status Header */}
-      <div className="border border-[#1f2638] bg-[#0c1018] p-4 sm:p-6 relative overflow-hidden hud-chamfer-top">
+      <div className="border border-[#1f2638] bg-[#0c1018] p-3 sm:p-6 relative overflow-hidden hud-chamfer-top">
         <div className="absolute top-0 right-0 p-3 opacity-15 pointer-events-none">
           <Cpu className="w-24 h-24 text-[var(--accent)]" />
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-mono text-[var(--accent)] mb-2">
+        <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-[var(--accent)] mb-2">
           <Terminal className="w-4 h-4" />
           <span>guest@sudoupdate:~$ ./fetch_dispatches.sh --channel=public --sort={currentSort}</span>
           <span className="inline-block w-2 h-4 bg-[var(--accent)] animate-blink" aria-hidden="true" />
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-bold font-mono text-[#e6edf3] tracking-tight mb-2">
+        <h1 className="text-lg sm:text-3xl font-bold font-mono text-[#e6edf3] tracking-tight sm:mb-2">
           SUDO UPDATE // <span className="text-[var(--accent)] text-phosphor-glow">INTELLIGENCE FEED</span>
         </h1>
 
-        <p className="text-xs sm:text-sm font-mono text-[#8b949e] max-w-2xl leading-relaxed">
-          Community-verified dispatches covering Technology, Artificial Intelligence, Esports, Cinema, Sports, and Global Affairs. All submissions are cryptographically queued and root-moderated.
+        <p className="hidden sm:block text-xs sm:text-sm font-mono text-[#8b949e] max-w-2xl leading-relaxed">
+          International AI, tech and world news, written automatically from multiple open sources with every claim cited, plus community dispatches reviewed by moderators.
         </p>
 
-        <div className="mt-4 pt-4 border-t border-[#1f2638] flex flex-wrap items-center gap-4 text-[11px] font-mono text-[#9ca3af]">
+        <div className="mt-4 pt-4 border-t border-[#1f2638] hidden sm:flex flex-wrap items-center gap-4 text-[11px] font-mono text-[#9ca3af]">
           <span className="flex items-center gap-1.5 text-[var(--accent)] font-bold">
             <ShieldCheck className="w-3.5 h-3.5" />
             CLEARANCE: VERIFIED ONLY
@@ -173,12 +174,15 @@ export default async function HomePage({ searchParams }: PageProps) {
               MODE: LOCAL_DEMO_BUFFER
             </span>
           ) : (
-            <span className="text-[var(--accent)]">MODE: LIVE_SUPABASE_POOL</span>
+            <span className="text-[var(--accent)]">MODE: LIVE_DATABASE</span>
           )}
           <span className="text-[#32435e]">|</span>
           <span className="text-[#00f0ff]">SORT: [{currentSort.toUpperCase()}]</span>
         </div>
       </div>
+
+      {/* Autonomous newsroom front page (hidden while searching/filtering) */}
+      {!currentQuery && !currentCategory && <NewsFront />}
 
       {/* Real Terminal Curl Command Bar */}
       <CurlBanner />

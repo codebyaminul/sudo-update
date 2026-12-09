@@ -1,7 +1,21 @@
 import { PostCategory, PostStatus } from "@prisma/client";
 import { PostWithAuthor } from "@/types";
 
-export const DEMO_POSTS: PostWithAuthor[] = [
+// Default values for the newsroom columns added to Post (human submissions).
+const NEWSROOM_DEFAULTS = {
+  origin: "HUMAN" as const,
+  tier: null,
+  dek: null,
+  dateline: null,
+  regions: [] as string[],
+  sourceCount: 1,
+  confidence: null,
+  aiModel: null,
+  article: null,
+  storyId: null,
+};
+
+const RAW_DEMO_POSTS = [
   {
     id: "post_sample_001",
     title: "Linux Kernel 6.14 Merges Real-Time PREEMPT_RT Support",
@@ -118,7 +132,7 @@ export const DEMO_POSTS: PostWithAuthor[] = [
   },
 ];
 
-export const DEMO_PENDING_POSTS: PostWithAuthor[] = [
+const RAW_DEMO_PENDING_POSTS = [
   {
     id: "pending_001",
     title: "RISC-V High-Performance Server Chip Delivers 128 Cores on TSMC N3",
@@ -158,3 +172,6 @@ export const DEMO_PENDING_POSTS: PostWithAuthor[] = [
     updatedAt: new Date(Date.now() - 1000 * 60 * 5),
   },
 ];
+
+export const DEMO_POSTS: PostWithAuthor[] = RAW_DEMO_POSTS.map((p) => ({ ...NEWSROOM_DEFAULTS, ...p }));
+export const DEMO_PENDING_POSTS: PostWithAuthor[] = RAW_DEMO_PENDING_POSTS.map((p) => ({ ...NEWSROOM_DEFAULTS, ...p }));

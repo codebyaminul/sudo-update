@@ -27,12 +27,16 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "@mozilla/readability": "^0.6.0",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.0",
+    "linkedom": "^0.18.15",
+    "rss-parser": "^3.13.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"
