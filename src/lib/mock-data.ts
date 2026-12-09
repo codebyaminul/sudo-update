@@ -12,6 +12,7 @@ const NEWSROOM_DEFAULTS = {
   confidence: null,
   aiModel: null,
   article: null,
+  socialAt: null,
   storyId: null,
 };
 

@@ -64,6 +64,18 @@ From then on it runs **every 30 minutes** by itself.
 
 ---
 
+## Optional: automatic posting to Telegram and Bluesky (free marketing)
+
+The pipeline can post up to 2 of the best new articles per run (only articles with confidence 85+ and 3+ sources).
+Skip this until the site works.
+
+- **Telegram channel:** in Telegram, open **@BotFather** → `/newbot` → copy the token. Create a public channel,
+  add the bot as an admin. Add GitHub secrets `TELEGRAM_BOT_TOKEN` (the token) and `TELEGRAM_CHAT_ID`
+  (your channel name with @, e.g. `@sudoupdate`).
+- **Bluesky:** create an account, then **Settings → Privacy and security → App passwords → Add**. Add GitHub secrets
+  `BLUESKY_HANDLE` (e.g. `sudoupdate.bsky.social`) and `BLUESKY_APP_PASSWORD` (the app password, never your real one).
+- Optional GitHub variables: `SOCIAL_MAX_PER_RUN` (default 2), `SOCIAL_MIN_CONFIDENCE` (default 85).
+
 ## Daily use
 
 - **Review queue:** stories about deaths, war, elections or health claims, and any article whose fact

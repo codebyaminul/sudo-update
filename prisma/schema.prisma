@@ -127,6 +127,7 @@ model Post {
   confidence  Int?
   aiModel     String?
   article     Json?
+  socialAt    DateTime?
   storyId     String?    @unique
   story       Story?     @relation(fields: [storyId], references: [id], onDelete: SetNull)
 

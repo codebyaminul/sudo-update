@@ -1,4 +1,4 @@
-// Entry point:  npx tsx pipeline/run.ts [all|ingest|cluster|rank|write|prune]
+// Entry point:  npx tsx pipeline/run.ts [all|ingest|cluster|rank|write|social|prune]
 // Runs every 30 minutes in GitHub Actions (.github/workflows/pipeline.yml).
 
 import { db } from "./lib/db";
@@ -7,6 +7,7 @@ import { cluster } from "./steps/cluster";
 import { rank } from "./steps/rank";
 import { write } from "./steps/write";
 import { prune } from "./steps/prune";
+import { social } from "./steps/social";
 import { revalidateSite } from "./steps/publish";
 import { usage, availableProviders } from "./llm/provider";
 
@@ -40,6 +41,7 @@ async function main() {
       const w = await time("write", write);
       if (w.postIds.length) await revalidateSite(w.postIds);
     }
+    if (step === "all" || step === "social") await time("social", social);
     // Prune once a day (the 03:xx UTC run) or when asked explicitly.
     if (step === "prune" || (step === "all" && new Date().getUTCHours() === 3 && new Date().getUTCMinutes() < 30)) {
       await time("prune", prune);
