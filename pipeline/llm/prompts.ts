@@ -17,6 +17,8 @@ Hard rules:
 5. Attribute contested or unverified claims ("according to...", "officials said...").
 6. If sources disagree on facts or numbers, say so explicitly and cite both.
 7. Use British/International English and the metric system. Dates in "9 December 2026" style.
+   For money, give the currency (US$, EUR, Tk...). For markets news, state index/stock moves with the exact figures from the sources, and never give investment advice.
+   Explain any technical term or acronym in a few plain words the first time it appears, using the sources' wording where possible.
 8. Set "sensitive": true if the story involves deaths, armed conflict, terrorism, elections, or medical/health claims.
 9. Respond with a single JSON object only, no markdown fences, no commentary.`;
 
@@ -27,10 +29,10 @@ Write a complete news article using the inverted pyramid: the most important fac
 
 Return JSON with exactly this shape:
 {
-  "headline": "factual headline, max 90 characters",
-  "dek": "one sentence that explains why it matters, max 160 characters",
+  "headline": "factual headline, max 70 characters, key subject first, active verb, no question or clickbait",
+  "dek": "Why it matters: one sentence on the impact for ordinary readers, max 160 characters (do not repeat the headline)",
   "dateline": "CITY where the main event happened, uppercase, or empty string",
-  "category": "AI | TECH | WORLD | SCIENCE | BUSINESS | CLIMATE | HEALTH | CYBERSECURITY",
+  "category": "AI | TECH | WORLD | SCIENCE | BUSINESS | CLIMATE | HEALTH | CYBERSECURITY | MARKETS",
   "regions": ["world regions involved, e.g. Europe, Middle East, South Asia, Africa, Americas, Asia, Oceania"],
   "keyPoints": [{"text": "short bullet", "cites": [1,2]}],               // exactly 3
   "body": [
@@ -47,6 +49,7 @@ Return JSON with exactly this shape:
   "entities": [{"name": "...", "type": "person | org | place | product"}],
   "sensitive": false
 }
+Category guide: MARKETS = stocks, bonds, currencies, crypto, central-bank rates, earnings; BUSINESS = companies, trade, economy; AI = artificial intelligence; TECH = other technology.
 Only include "perspectives" when sources from at least two regions frame the story differently; otherwise use [].`;
 
   const user = `SOURCES:\n${sources
@@ -71,7 +74,7 @@ Return JSON: {"briefs": [{
   "id": "the story id exactly as given",
   "headline": "factual headline, max 90 characters",
   "dek": "one sentence of context, max 160 characters",
-  "category": "AI | TECH | WORLD | SCIENCE | BUSINESS | CLIMATE | HEALTH | CYBERSECURITY",
+  "category": "AI | TECH | WORLD | SCIENCE | BUSINESS | CLIMATE | HEALTH | CYBERSECURITY | MARKETS",
   "keyPoints": [{"text": "short bullet", "cites": [1]}],   // 2-3 bullets; cites refer to that story's own sources
   "sensitive": false
 }]}`;

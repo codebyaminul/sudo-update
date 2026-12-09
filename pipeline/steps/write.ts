@@ -10,6 +10,15 @@ import { extractArticleText } from "./extract";
 import { verifyArticle, looksSensitive } from "./verify";
 import { saveArticle } from "./publish";
 
+/**
+ * The model's desk wins, except when it falls back to the catch-all WORLD while
+ * the clustering step already found a specific desk (e.g. MARKETS) from the
+ * sources and headline keywords.
+ */
+function pickCategory(llm: string, storyCategory: string): string {
+  return llm === "WORLD" && storyCategory !== "GLOBAL_NEWS" ? storyCategory : llm;
+}
+
 const storyInclude = {
   post: { select: { id: true, tier: true, status: true, article: true } },
   items: {
@@ -127,7 +136,7 @@ async function writeFull(story: StoryWithItems) {
   };
 
   const regions = [...new Set([...story.regions, ...data.regions])].filter(Boolean);
-  const saved = await saveArticle(story.id, article, data.category, regions);
+  const saved = await saveArticle(story.id, article, pickCategory(data.category, story.category), regions);
   await db.story.update({ where: { id: story.id }, data: { writtenCount: story.sourceCount, writtenAt: new Date() } });
   if (previous && saved.result === "updated") {
     await db.storyUpdate.create({ data: { storyId: story.id, summary: timeline[0].text } });
@@ -179,7 +188,7 @@ async function writeBriefBatch(stories: StoryWithItems[]) {
       model,
       generatedAt: new Date().toISOString(),
     };
-    const saved = await saveArticle(input.story.id, article, brief.category, input.story.regions);
+    const saved = await saveArticle(input.story.id, article, pickCategory(brief.category, input.story.category), input.story.regions);
     await db.story.update({ where: { id: input.story.id }, data: { writtenCount: input.story.sourceCount, writtenAt: new Date() } });
     results.push({ ...saved, headline: brief.headline, confidence: checks.confidence });
   }

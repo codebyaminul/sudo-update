@@ -24,6 +24,7 @@ export default function CategoryBadge({
     CLIMATE: "text-[#50fa7b] border-[#50fa7b]/50 bg-[#50fa7b]/10",
     HEALTH: "text-[#ff79c6] border-[#ff79c6]/50 bg-[#ff79c6]/10",
     CYBERSECURITY: "text-[#ff5555] border-[#ff5555]/50 bg-[#ff5555]/10",
+    MARKETS: "text-[#7ee787] border-[#7ee787]/50 bg-[#7ee787]/10",
   };
 
   return (

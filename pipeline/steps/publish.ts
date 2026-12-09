@@ -7,11 +7,13 @@ const CATEGORY: Record<string, PostCategory> = {
   AI: "AI",
   TECH: "TECH",
   WORLD: "GLOBAL_NEWS",
+  GLOBAL_NEWS: "GLOBAL_NEWS",
   SCIENCE: "SCIENCE",
   BUSINESS: "BUSINESS",
   CLIMATE: "CLIMATE",
   HEALTH: "HEALTH",
   CYBERSECURITY: "CYBERSECURITY",
+  MARKETS: "MARKETS",
 };
 
 export function decideStatus(a: StoredArticle): PostStatus {

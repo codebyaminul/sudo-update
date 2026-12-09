@@ -47,4 +47,5 @@ export const CATEGORY_LABELS: Record<PostCategory, string> = {
   CLIMATE: "CLIMATE",
   HEALTH: "HEALTH",
   CYBERSECURITY: "CYBERSECURITY",
+  MARKETS: "MARKETS",
 };

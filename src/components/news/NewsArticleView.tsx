@@ -8,6 +8,9 @@ import type { PostWithAuthor } from "@/types";
 import { type StoredArticle, readingMinutes } from "@/lib/article";
 import { timeAgo, utcStamp, isWithinHours } from "./time";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
+import { sectionByCategory } from "@/lib/sections";
+import ReadingProgress from "./ReadingProgress";
+import ShareBar from "./ShareBar";
 
 function Cites({ cites }: { cites: number[] }) {
   if (!cites.length) return null;
@@ -42,6 +45,8 @@ export default function NewsArticleView({
   const developing = article.timeline.length > 1 && isWithinHours(article.timeline[0].at, 6);
   const minutes = readingMinutes(article);
   const firstParagraph = article.body.findIndex((b) => b.type === "p");
+  const section = sectionByCategory(post.category);
+  const url = `${SITE_URL}/dispatch/${post.id}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -55,7 +60,16 @@ export default function NewsArticleView({
     author: { "@type": "Organization", name: `${SITE_NAME} AI Desk`, url: SITE_URL },
     publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
     isBasedOn: article.sources.map((s) => s.url),
-    articleSection: post.category,
+    articleSection: section?.label ?? post.category,
+    keywords: article.entities.map((e) => e.name).join(", "),
+  };
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+      ...(section ? [{ "@type": "ListItem", position: 2, name: section.label, item: `${SITE_URL}/section/${section.slug}` }] : []),
+    ],
   };
 
   return (
@@ -65,11 +79,22 @@ export default function NewsArticleView({
         // JSON.stringify output with "<" escaped cannot break out of the script tag.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c") }}
+      />
+      <ReadingProgress />
       <div className="flex items-center justify-between text-xs text-[#8b949e] font-mono">
-        <Link href="/" className="inline-flex items-center gap-2 hover:text-[var(--accent)] transition-colors py-1">
+        <nav aria-label="Breadcrumb" className="inline-flex items-center gap-2 py-1">
           <ArrowLeft className="w-3.5 h-3.5 text-[var(--accent)]" />
-          <span>cd ~/news</span>
-        </Link>
+          <Link href="/" className="hover:text-[var(--accent)]">News</Link>
+          {section && (
+            <>
+              <span aria-hidden>/</span>
+              <Link href={`/section/${section.slug}`} className="hover:text-[var(--accent)]">{section.label}</Link>
+            </>
+          )}
+        </nav>
         <ShareCommandButton postId={post.id} />
       </div>
 
@@ -93,7 +118,10 @@ export default function NewsArticleView({
         </div>
 
         <h1 className="reading !text-3xl sm:!text-4xl !leading-tight font-extrabold tracking-tight text-white">{article.headline}</h1>
-        <p className="reading !text-lg sm:!text-xl text-[#c9d1d9]">{article.dek}</p>
+        <p className="reading !text-lg sm:!text-xl text-[#c9d1d9]">
+          <strong className="text-[var(--accent)] font-semibold">Why it matters: </strong>
+          {article.dek}
+        </p>
 
         <div className="font-mono text-[11px] text-[#8b949e] space-y-1.5 pt-2 border-t border-[#1f2638]">
           <div>
@@ -116,6 +144,7 @@ export default function NewsArticleView({
             <span className={`px-1.5 border ${conf.color}`}>CONFIDENCE {conf.text} ({article.checks.confidence}%)</span>
           </div>
         </div>
+        <ShareBar url={url} title={article.headline} />
       </header>
 
       {/* ---------- Key points ---------- */}
@@ -275,6 +304,11 @@ export default function NewsArticleView({
         <div className="pt-2">
           <BoostButton postId={post.id} initialCount={post._count?.boosts ?? 0} initialHasBoosted={post.hasBoosted ?? false} />
         </div>
+      </section>
+
+      <section className="measure space-y-2">
+        <h2 className="font-mono text-xs tracking-widest text-[#8b949e]">SHARE THIS STORY</h2>
+        <ShareBar url={url} title={article.headline} />
       </section>
 
       {/* ---------- Related ---------- */}

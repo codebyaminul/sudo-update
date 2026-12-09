@@ -26,6 +26,7 @@ enum PostCategory {
   CLIMATE
   HEALTH
   CYBERSECURITY
+  MARKETS
 }
 
 enum PostOrigin {

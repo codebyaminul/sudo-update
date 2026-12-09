@@ -11,6 +11,7 @@ export const CATEGORY_VALUES = [
   "CLIMATE",
   "HEALTH",
   "CYBERSECURITY",
+  "MARKETS",
 ] as const;
 
 const category = z

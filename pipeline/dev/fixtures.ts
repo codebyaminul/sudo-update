@@ -13,6 +13,9 @@ const ITEMS: [string, string, string, string][] = [
   ["DW", "Europe regulators review Example Lab Nova-7 AI model release", "https://example.com/dw/nova-7", "EU officials said they would review whether the Nova-7 release follows the AI Act. A spokesperson said the review takes 30 days."],
   ["CNA", "Fictional river city opens 40 km driverless tram line", "https://example.com/cna/tram", "The test city opened a 40 km driverless tram line on Monday. Officials said 80000 riders are expected daily."],
   ["The Straits Times World", "Driverless tram line opens in fictional river city", "https://example.com/st/tram", "The 40 km line has 22 stations, the transport authority said."],
+  ["CNBC Markets", "Fictional Exampleco shares jump 8% after record quarterly earnings", "https://example.com/cnbc/exampleco", "Exampleco shares rose 8% on Wednesday after the fictional company reported revenue of US$12 billion. Investors cheered the earnings beat."],
+  ["Nikkei Asia", "Exampleco shares surge in Tokyo after record earnings", "https://example.com/nikkei/exampleco", "Exampleco shares gained 7% in Tokyo trading. The company said quarterly earnings were a record."],
+  ["Economic Times Markets", "Indian investors pile into Exampleco shares after earnings beat", "https://example.com/et/exampleco", "Indian funds raised their Exampleco stakes, an analyst said. The shares rose 8% after earnings."],
   ["Nature", "Fictional study finds coral reefs recovering in test lagoon", "https://example.com/nature/coral", "Scientists reported coral cover rose to 34 percent in the test lagoon over 5 years."],
 ];
 

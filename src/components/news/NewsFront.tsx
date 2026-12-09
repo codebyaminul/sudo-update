@@ -5,6 +5,7 @@ import prisma from "@/lib/prisma";
 import CategoryBadge from "@/components/ui/CategoryBadge";
 import { isStoredArticle, type StoredArticle } from "@/lib/article";
 import { timeAgo } from "./time";
+import { SECTIONS } from "@/lib/sections";
 
 const REGIONS = ["Asia", "South Asia", "Middle East", "Africa", "Europe", "Americas", "Oceania"];
 
@@ -86,6 +87,12 @@ export default async function NewsFront() {
   byRegion.forEach((r) => used.add(r.post.id));
 
   const aiDesk = ranked.filter((p) => (p.category === "AI" || p.category === "TECH") && !used.has(p.id)).slice(0, 6);
+  aiDesk.forEach((p) => used.add(p.id));
+
+  // One block per section (Markets, Business, Science...) with its 3 best unused stories.
+  const deskBlocks = SECTIONS.filter((s) => !["GLOBAL_NEWS", "AI", "TECH"].includes(s.category))
+    .map((section) => ({ section, items: ranked.filter((p) => p.category === section.category && !used.has(p.id)).slice(0, 3) }))
+    .filter((b) => b.items.length > 0);
 
   return (
     <section className="space-y-8" aria-label="Top news">
@@ -162,6 +169,26 @@ export default async function NewsFront() {
               </Link>
             ))}
           </div>
+        </div>
+      )}
+
+      {deskBlocks.length > 0 && (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {deskBlocks.map(({ section, items }) => (
+            <div key={section.slug}>
+              <Link href={`/section/${section.slug}`} className="font-mono text-xs tracking-widest text-[var(--accent)] hover:underline mb-2 inline-block">
+                {section.label.toUpperCase()} →
+              </Link>
+              <ul className="space-y-2 border-t border-[#1f2638] pt-2">
+                {items.map((p) => (
+                  <li key={p.id}>
+                    <Link href={`/dispatch/${p.id}`} className="reading !text-base !leading-snug font-semibold hover:text-[var(--accent)]">{p.title}</Link>
+                    <div className="mt-0.5"><Meta p={p} /></div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       )}
 

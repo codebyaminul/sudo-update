@@ -20,6 +20,7 @@ export async function POST(request: NextRequest) {
   revalidatePath("/");
   revalidatePath("/status");
   revalidatePath("/today");
+  revalidatePath("/section/[slug]", "page");
   revalidatePath("/rss.xml");
   revalidatePath("/feed.xml");
   for (const id of postIds) revalidatePath(`/dispatch/${id}`);

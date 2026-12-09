@@ -1,5 +1,5 @@
 {
-  "_note": "Edit freely. region: Global | Asia | South Asia | Middle East | Africa | Europe | Americas | Oceania. category hints the desk (WORLD, AI, TECH, SCIENCE, BUSINESS, CLIMATE, HEALTH, CYBERSECURITY). reliability 0-100. Broken feeds are auto-disabled after 8 consecutive failures.",
+  "_note": "Edit freely. region: Global | Asia | South Asia | Middle East | Africa | Europe | Americas | Oceania. category hints the desk (WORLD, AI, TECH, SCIENCE, BUSINESS, CLIMATE, HEALTH, CYBERSECURITY, MARKETS). reliability 0-100. Broken feeds are auto-disabled after 8 consecutive failures.",
   "sources": [
     { "name": "BBC World", "url": "https://feeds.bbci.co.uk/news/world/rss.xml", "region": "Europe", "country": "GB", "category": "WORLD", "reliability": 85 },
     { "name": "BBC Asia", "url": "https://feeds.bbci.co.uk/news/world/asia/rss.xml", "region": "Asia", "country": "GB", "category": "WORLD", "reliability": 85 },
@@ -100,6 +100,19 @@
     { "name": "arXiv cs.AI + cs.CL + cs.LG", "url": "https://export.arxiv.org/api/query?search_query=cat:cs.AI+OR+cat:cs.CL+OR+cat:cs.LG&sortBy=submittedDate&sortOrder=descending&max_results=40", "kind": "ARXIV", "region": "Global", "category": "AI", "reliability": 70 },
     { "name": "Hacker News", "url": "https://hacker-news.firebaseio.com/v0/topstories.json", "kind": "HN", "region": "Global", "category": "TECH", "reliability": 55 },
     { "name": "GDELT: Artificial intelligence", "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=(%22artificial%20intelligence%22%20OR%20%22AI%20model%22%20OR%20chatbot)%20sourcelang:english&mode=artlist&format=json&maxrecords=75&timespan=2h&sort=datedesc", "kind": "GDELT", "region": "Global", "category": "AI", "reliability": 55 },
-    { "name": "GDELT: World crises", "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=(earthquake%20OR%20ceasefire%20OR%20election%20OR%20summit%20OR%20flood%20OR%20protest)%20sourcelang:english&mode=artlist&format=json&maxrecords=75&timespan=2h&sort=datedesc", "kind": "GDELT", "region": "Global", "category": "WORLD", "reliability": 55 }
+    { "name": "GDELT: World crises", "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=(earthquake%20OR%20ceasefire%20OR%20election%20OR%20summit%20OR%20flood%20OR%20protest)%20sourcelang:english&mode=artlist&format=json&maxrecords=75&timespan=2h&sort=datedesc", "kind": "GDELT", "region": "Global", "category": "WORLD", "reliability": 55 },
+    { "name": "CNBC Markets", "url": "https://www.cnbc.com/id/20910258/device/rss/rss.html", "region": "Americas", "country": "US", "category": "MARKETS", "reliability": 75 },
+    { "name": "CNBC Finance", "url": "https://www.cnbc.com/id/10000664/device/rss/rss.html", "region": "Americas", "country": "US", "category": "MARKETS", "reliability": 75 },
+    { "name": "MarketWatch Top Stories", "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories", "region": "Americas", "country": "US", "category": "MARKETS", "reliability": 75 },
+    { "name": "MarketWatch Market Pulse", "url": "https://feeds.content.dowjones.io/public/rss/mw_marketpulse", "region": "Americas", "country": "US", "category": "MARKETS", "reliability": 75 },
+    { "name": "Yahoo Finance", "url": "https://finance.yahoo.com/news/rssindex", "region": "Americas", "country": "US", "category": "MARKETS", "reliability": 70 },
+    { "name": "Investing.com Stock Market News", "url": "https://www.investing.com/rss/news_25.rss", "region": "Global", "country": "GB", "category": "MARKETS", "reliability": 65 },
+    { "name": "Federal Reserve press releases", "url": "https://www.federalreserve.gov/feeds/press_all.xml", "region": "Americas", "country": "US", "category": "MARKETS", "reliability": 95 },
+    { "name": "European Central Bank press", "url": "https://www.ecb.europa.eu/rss/press.html", "region": "Europe", "country": "DE", "category": "MARKETS", "reliability": 95 },
+    { "name": "US SEC press releases", "url": "https://www.sec.gov/news/pressreleases.rss", "region": "Americas", "country": "US", "category": "MARKETS", "reliability": 95 },
+    { "name": "Economic Times Markets", "url": "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms", "region": "South Asia", "country": "IN", "category": "MARKETS", "reliability": 70 },
+    { "name": "Business Standard Markets", "url": "https://www.business-standard.com/rss/markets-106.rss", "region": "South Asia", "country": "IN", "category": "MARKETS", "reliability": 70 },
+    { "name": "The Guardian Business", "url": "https://www.theguardian.com/business/rss", "region": "Europe", "country": "GB", "category": "MARKETS", "reliability": 80 },
+    { "name": "CoinDesk", "url": "https://www.coindesk.com/arc/outboundfeeds/rss/", "region": "Global", "country": "US", "category": "MARKETS", "reliability": 65 }
   ]
 }
