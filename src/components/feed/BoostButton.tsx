@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { ArrowBigUp, Zap } from "lucide-react";
+import { ArrowBigUp } from "lucide-react";
 import { soundEngine } from "@/lib/sound";
 
 interface BoostButtonProps {
@@ -76,20 +76,20 @@ export default function BoostButton({
       id={`boost-btn-${postId}`}
       onClick={handleToggleBoost}
       disabled={isPending}
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono border transition-all duration-150 cursor-pointer select-none active:scale-95 ${
+      className={`inline-flex items-center gap-1 text-xs transition-colors select-none ${
         hasBoosted
-          ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)]"
-          : "border-[var(--border-bright)] text-[var(--text-dim)] bg-[var(--bg-card)] hover:border-[var(--accent)]/60 hover:text-[var(--accent)] hover:bg-[var(--bg-surface)]"
+          ? "font-medium text-[var(--text-main)]"
+          : "text-[var(--text-dim)] hover:text-[var(--text-main)]"
       }`}
-      title={hasBoosted ? "Recall signal boost (b)" : "Amplify signal boost (b)"}
+      title={hasBoosted ? "Remove boost" : "Boost this story"}
+      aria-pressed={hasBoosted}
     >
       <ArrowBigUp
-        className={`w-4 h-4 transition-transform ${
-          hasBoosted ? "fill-[var(--accent)] text-[var(--accent)] scale-110" : "text-current"
+        className={`h-4 w-4 transition-transform ${
+          hasBoosted ? "fill-[var(--text-main)] text-[var(--text-main)]" : "text-current"
         }`}
       />
-      <span className="font-bold">{count}</span>
-      <span className="text-[10px] opacity-75 tracking-wider hidden sm:inline">SIGNAL</span>
+      <span>{count}</span>
     </button>
   );
 }

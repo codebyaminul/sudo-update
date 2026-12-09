@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Search, X, Terminal } from "lucide-react";
+import { Search, X } from "lucide-react";
 
 export default function TerminalSearch() {
   const router = useRouter();
@@ -33,6 +33,7 @@ export default function TerminalSearch() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleSearch = (searchTerm: string) => {
@@ -60,46 +61,29 @@ export default function TerminalSearch() {
   };
 
   return (
-    <div className="w-full font-mono">
-      <div className="flex items-center w-full bg-[var(--bg-card)] border border-[var(--border-subtle)] px-3 py-2 transition-all focus-within:border-[var(--accent)]">
-        <div className="flex items-center gap-1.5 text-[var(--accent)]/80 text-xs mr-2 select-none shrink-0 font-bold">
-          <Terminal className="w-3.5 h-3.5 text-[var(--accent)]" />
-          <span className="hidden sm:inline">grep -i</span>
-        </div>
-
+    <div className="w-full">
+      <div className="flex items-center gap-2 rounded-full border border-[var(--border-bright)] bg-[var(--bg-surface)] px-4 py-2.5 transition-colors focus-within:border-[var(--text-dim)]">
+        <Search className="h-4 w-4 shrink-0 text-[var(--text-dim)]" />
         <input
           ref={inputRef}
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder='Query dispatches by keyword, technology, or host... (Press "/" to focus)'
-          className="w-full bg-transparent text-sm text-[var(--text-main)] placeholder-[var(--text-dim)] outline-hidden font-mono"
+          placeholder="Search stories…"
+          className="w-full bg-transparent text-sm text-[var(--text-main)] outline-none placeholder:text-[var(--text-dim)]"
+          aria-label="Search stories"
         />
-
-        <div className="flex items-center gap-2 shrink-0">
-          {query ? (
-            <button
-              onClick={handleClear}
-              className="text-[var(--text-dim)] hover:text-[var(--color-danger)] p-1 transition-colors cursor-pointer"
-              title="Clear search query (Esc)"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          ) : (
-            <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] text-[var(--text-dim)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] select-none">
-              /
-            </kbd>
-          )}
-
+        {query && (
           <button
-            onClick={() => handleSearch(query)}
-            className="px-2 py-0.5 text-xs text-[var(--accent)] border border-[var(--accent)]/40 bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)]/80 transition-all select-none cursor-pointer"
-            title="Execute search"
+            onClick={handleClear}
+            className="shrink-0 p-0.5 text-[var(--text-dim)] transition-colors hover:text-[var(--text-main)]"
+            title="Clear search"
+            aria-label="Clear search"
           >
-            [EXEC]
+            <X className="h-4 w-4" />
           </button>
-        </div>
+        )}
       </div>
     </div>
   );

@@ -7,37 +7,22 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 }
 
 export default function Input({
-  promptPrefix = "$",
+  promptPrefix,
   error,
   className,
   ...props
 }: InputProps) {
   return (
-    <div className="w-full font-mono">
-      <div
+    <div className="w-full">
+      <input
         className={cn(
-          "flex items-center w-full bg-[var(--bg-card)] border px-3 py-2.5 text-sm min-h-[44px] transition-colors focus-within:border-[var(--accent)] focus-within:shadow-[0_0_12px_rgba(0,255,102,0.2)]",
-          error ? "border-[var(--color-danger)]" : "border-[var(--border-subtle)]"
+          "min-h-[44px] w-full rounded-xl border bg-transparent px-3 py-2.5 text-sm text-[var(--text-main)] outline-none transition-colors placeholder:text-[var(--text-dim)] focus:border-[var(--text-dim)]",
+          error ? "border-[var(--color-danger)]" : "border-[var(--border-bright)]",
+          className
         )}
-      >
-        {promptPrefix && (
-          <span className="text-[var(--accent)] mr-2 select-none font-bold text-xs">
-            {promptPrefix}
-          </span>
-        )}
-        <input
-          className={cn(
-            "w-full bg-transparent text-[var(--text-main)] placeholder-[var(--text-dim)] outline-hidden font-mono text-sm",
-            className
-          )}
-          {...props}
-        />
-      </div>
-      {error && (
-        <p className="mt-1 text-xs text-[var(--color-danger)] flex items-center gap-1 font-bold">
-          <span>[!]</span> {error}
-        </p>
-      )}
+        {...props}
+      />
+      {error && <p className="mt-1 text-xs text-[var(--color-danger)]">{error}</p>}
     </div>
   );
 }

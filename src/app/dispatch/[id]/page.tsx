@@ -15,16 +15,7 @@ import ShareCommandButton from "@/components/dispatch/ShareCommandButton";
 import NewsArticleView from "@/components/news/NewsArticleView";
 import { isStoredArticle } from "@/lib/article";
 import { PostWithAuthor } from "@/types";
-import {
-  ArrowLeft,
-  Clock,
-  ShieldCheck,
-  ExternalLink,
-  Cpu,
-  FileText,
-  Globe2,
-  Mail,
-} from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import { timeAgo, utcStamp } from "@/components/news/time";
 
 interface DispatchPageProps {
@@ -219,98 +210,73 @@ export default async function DispatchDetailPage({ params }: DispatchPageProps) 
     );
   }
 
-  const authorName = post.author?.name || post.author?.email || "anonymous_operator";
+  const authorName = post.author?.name || post.author?.email || "anonymous";
   const wordCount = post.content.split(/\s+/).filter(Boolean).length;
-  const simulatedHash = `0x${Buffer.from(post.id + post.createdAt)
-    .toString("hex")
-    .slice(0, 16)}`;
 
   const regions = post.regions ?? [];
   const readingMinutes = Math.max(1, Math.round(wordCount / 200));
 
   return (
     <article className="space-y-8">
-      <div className="flex items-center justify-between text-xs text-[var(--text-dim)] font-mono">
+      <div className="flex items-center justify-between text-sm text-[var(--text-dim)]">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 hover:text-[var(--accent)] transition-colors py-1 px-2 border border-transparent hover:border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+          className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--text-main)]"
         >
-          <ArrowLeft className="w-3.5 h-3.5 text-[var(--accent)]" />
-          <span>guest@sudoupdate:~$ cd /dispatches // RETURN</span>
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>All stories</span>
         </Link>
-        <span className="text-[11px] text-[var(--text-dim)] hidden sm:inline">
-          PACKET_ID: {post.id}
-        </span>
+        <ShareCommandButton postId={post.id} />
       </div>
 
       {/* ---------- Header ---------- */}
       <header className="measure space-y-4">
-        <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-[var(--text-dim)]">
           <CategoryBadge category={post.category} />
-          <span className="inline-flex items-center gap-1.5 px-1.5 py-0.5 border border-[var(--status-verified)]/40 text-[var(--status-verified)] tracking-widest">
-            <ShieldCheck className="w-3 h-3" />
-            ROOT_VERIFIED
-          </span>
-          <span className="px-1.5 py-0.5 border border-[var(--border-bright)] text-[var(--text-dim)] tracking-widest">
-            {post.sourceCount} SOURCE{post.sourceCount === 1 ? "" : "S"}
+          <span aria-hidden>·</span>
+          <span>Verified</span>
+          <span aria-hidden>·</span>
+          <span>
+            {post.sourceCount} source{post.sourceCount === 1 ? "" : "s"}
           </span>
           {post.confidence != null && (
-            <span
-              className={`px-1.5 py-0.5 border tracking-widest ${
-                post.confidence >= 85
-                  ? "text-[var(--status-verified)] border-[var(--status-verified)]/40"
-                  : post.confidence >= 65
-                    ? "text-[var(--status-developing)] border-[var(--status-developing)]/40"
-                    : "text-[var(--color-danger)] border-[var(--color-danger)]/40"
-              }`}
-            >
-              CONFIDENCE {post.confidence}%
-            </span>
+            <>
+              <span aria-hidden>·</span>
+              <span>{post.confidence}% confidence</span>
+            </>
           )}
         </div>
 
-        <h1 className="reading !text-3xl sm:!text-4xl !leading-tight font-extrabold tracking-tight text-[var(--text-main)]">
+        <h1 className="text-3xl leading-tight font-bold tracking-tight text-[var(--text-main)] sm:text-4xl">
           {post.title}
         </h1>
 
         {post.dek && (
-          <p className="reading !text-lg sm:!text-xl text-[var(--text-dim)]">{post.dek}</p>
+          <p className="text-lg leading-relaxed text-[var(--text-dim)] sm:text-xl">{post.dek}</p>
         )}
 
-        <div className="font-mono text-[11px] text-[var(--text-dim)] space-y-1.5 pt-2 border-t border-[var(--border-subtle)]">
+        <div className="space-y-1 border-t border-[var(--border-subtle)] pt-3 text-sm text-[var(--text-dim)]">
           <div>
             By{" "}
             <Link
               href={`/operator/${post.author?.id || post.authorId || "root"}`}
-              className="text-[var(--text-main)] hover:text-[var(--accent)] hover:underline"
-              title={`Inspect @${authorName} dossier`}
+              className="font-medium text-[var(--text-main)] hover:underline"
+              title={`More from @${authorName}`}
             >
               @{authorName}
             </Link>{" "}
-            · {readingMinutes} min read · {wordCount} words
+            · {readingMinutes} min read
           </div>
-          <div className="flex flex-wrap gap-x-3 gap-y-1">
-            <span className="inline-flex items-center gap-1">
-              <Clock className="w-3 h-3" /> Published {utcStamp(post.createdAt)}
-            </span>
-            <span>({timeAgo(post.createdAt)})</span>
+          <div>
+            Published {utcStamp(post.createdAt)} ({timeAgo(post.createdAt)})
             {post.updatedAt.getTime() - post.createdAt.getTime() > 60_000 && (
-              <span>Updated {timeAgo(post.updatedAt)}</span>
+              <> · Updated {timeAgo(post.updatedAt)}</>
             )}
           </div>
-          {regions.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
-              <Globe2 className="w-3 h-3" />
-              {regions.map((r) => (
-                <span key={r} className="px-1.5 border border-[var(--border-bright)] text-[var(--text-main)]">
-                  {r}
-                </span>
-              ))}
-            </div>
-          )}
+          {regions.length > 0 && <div>{regions.join(" · ")}</div>}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 pt-1">
+        <div className="flex flex-wrap items-center gap-4 pt-1 text-sm">
           <BoostButton
             postId={post.id}
             initialCount={post._count?.boosts ?? 0}
@@ -320,19 +286,18 @@ export default async function DispatchDetailPage({ params }: DispatchPageProps) 
             href={post.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono border border-[var(--border-bright)] bg-[var(--bg-surface)] text-[var(--color-info)] hover:border-[var(--color-info)] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-[var(--text-dim)] transition-colors hover:text-[var(--text-main)] hover:underline"
           >
-            <ExternalLink className="w-3.5 h-3.5" />
-            <span>[ ACCESS RAW SOURCE ↗ ]</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+            <span>Original source</span>
           </a>
-          <ShareCommandButton postId={post.id} />
           <SourceBadge url={post.sourceUrl} />
         </div>
       </header>
 
       {/* ---------- Hero image ---------- */}
       {post.imageUrl && (
-        <figure className="measure border border-[var(--border-subtle)] bg-[var(--bg-card)] overflow-hidden">
+        <figure className="measure overflow-hidden rounded-xl">
           <TerminalImage src={post.imageUrl} alt={post.title} aspectRatio="wide" />
         </figure>
       )}
@@ -340,42 +305,32 @@ export default async function DispatchDetailPage({ params }: DispatchPageProps) 
       {/* ---------- Body ---------- */}
       <div className="reading measure whitespace-pre-line">{post.content}</div>
 
-      {/* ---------- Transparency / hash ---------- */}
-      <section className="measure border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 font-mono text-[11px] text-[var(--text-dim)] space-y-2">
-        <div className="flex items-center gap-2 text-[var(--text-main)]">
-          <FileText className="w-3.5 h-3.5 text-[var(--accent)]" />
-          ABOUT THIS DISPATCH
-        </div>
+      {/* ---------- About ---------- */}
+      <section className="measure space-y-2 text-sm text-[var(--text-dim)]">
+        <h2 className="text-base font-semibold text-[var(--text-main)]">About this story</h2>
         <p>
-          Community-submitted intelligence, verified by a root operator before publishing.
-          Spotted an error? Leave a note in the comments below and an editor will review it.
+          Community-submitted and verified by an editor before publishing. Spotted an error?
+          Leave a note in the comments below and an editor will review it.
         </p>
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[10px]">
-          <span className="inline-flex items-center gap-1.5">
-            <Cpu className="w-3 h-3 text-[var(--accent)]" />
-            HASH: {simulatedHash}
-          </span>
-          <span>ROOT_CLEARANCE_CHECK: SIGNATURE_VALID // ED25519</span>
-        </div>
       </section>
 
       {/* ---------- Sources ---------- */}
       <section className="measure" aria-label="Sources">
-        <h2 className="font-mono text-xs tracking-widest text-[var(--accent)] mb-3">SOURCES</h2>
+        <h2 className="mb-3 text-base font-semibold text-[var(--text-main)]">Sources</h2>
         <ol className="space-y-2">
           <li className="flex gap-3 text-sm">
-            <span className="font-mono text-[var(--accent)] shrink-0">[1]</span>
+            <span className="shrink-0 text-[var(--text-dim)]">1.</span>
             <div className="min-w-0">
               <a
                 href={post.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
-                className="reading !text-sm text-[var(--text-main)] hover:text-[var(--accent)] inline-flex items-start gap-1"
+                className="inline-flex items-start gap-1 text-[var(--text-main)] hover:underline"
               >
                 {post.sourceUrl}
-                <ExternalLink className="w-3 h-3 mt-1 shrink-0" />
+                <ExternalLink className="mt-1 h-3 w-3 shrink-0 text-[var(--text-dim)]" />
               </a>
-              <div className="font-mono text-[11px] text-[var(--text-dim)]">
+              <div className="text-xs text-[var(--text-dim)]">
                 Primary source · {timeAgo(post.createdAt)}
               </div>
             </div>
@@ -386,28 +341,19 @@ export default async function DispatchDetailPage({ params }: DispatchPageProps) 
       {/* ---------- Related ---------- */}
       {related.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-mono text-xs tracking-widest text-[var(--text-dim)]">
-            MORE ON THIS TOPIC
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <h2 className="text-base font-semibold text-[var(--text-main)]">More on this topic</h2>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {related.map((rel) => (
-              <Link
-                key={rel.id}
-                href={`/dispatch/${rel.id}`}
-                className="p-4 border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--accent)] transition-colors flex flex-col justify-between group"
-              >
-                <div>
-                  <div className="flex items-center justify-between text-[10px] text-[var(--text-dim)] mb-2 font-mono">
-                    <CategoryBadge category={rel.category} />
-                    <span>{timeAgo(rel.createdAt)}</span>
-                  </div>
-                  <h3 className="reading !text-base !leading-snug font-semibold group-hover:text-[var(--accent)] line-clamp-2">
-                    {rel.title}
-                  </h3>
+              <Link key={rel.id} href={`/dispatch/${rel.id}`} className="group block">
+                <div className="mb-1.5 flex items-center gap-2 text-xs text-[var(--text-dim)]">
+                  <CategoryBadge category={rel.category} />
+                  <span>{timeAgo(rel.createdAt)}</span>
                 </div>
-                <div className="pt-2 mt-2 border-t border-[var(--border-subtle)] text-[10px] text-[var(--text-dim)] font-mono flex items-center justify-between">
-                  <span>[ ▲ {rel._count?.boosts ?? 0} SIGNAL ]</span>
-                  <span className="text-[var(--accent)]">&gt; INSPECT</span>
+                <h3 className="text-base leading-snug font-medium text-[var(--text-main)] group-hover:underline group-hover:underline-offset-4 line-clamp-2">
+                  {rel.title}
+                </h3>
+                <div className="mt-1.5 text-xs text-[var(--text-dim)]">
+                  {rel._count?.boosts ?? 0} boosts
                 </div>
               </Link>
             ))}
@@ -416,28 +362,23 @@ export default async function DispatchDetailPage({ params }: DispatchPageProps) 
       )}
 
       {/* ---------- Newsletter ---------- */}
-      <section className="measure border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 space-y-3">
-        <div className="flex items-center gap-2">
-          <Mail className="w-4 h-4 text-[var(--accent)]" />
-          <h2 className="font-mono text-xs tracking-widest text-[var(--text-main)]">
-            GET THE DAILY BRIEFING
-          </h2>
-        </div>
-        <p className="reading !text-base text-[var(--text-dim)]">
+      <section className="measure space-y-3">
+        <h2 className="text-base font-semibold text-[var(--text-main)]">Get the daily briefing</h2>
+        <p className="text-base text-[var(--text-dim)]">
           The day&apos;s most important stories, each with sources and citations, delivered every morning.
         </p>
         <form className="flex gap-2" onSubmit={(e) => e.preventDefault()}>
           <input
             type="email"
             placeholder="you@example.com"
-            className="flex-1 bg-[var(--bg-primary)] border border-[var(--border-subtle)] px-3 py-2 text-sm font-mono text-[var(--text-main)] placeholder-[var(--text-dim)] outline-none focus:border-[var(--accent)]"
+            className="flex-1 rounded-full border border-[var(--border-bright)] bg-transparent px-4 py-2 text-sm text-[var(--text-main)] outline-none placeholder:text-[var(--text-dim)] focus:border-[var(--text-dim)]"
             aria-label="Email address"
           />
           <button
             type="submit"
-            className="px-4 py-2 text-xs font-mono border border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)] hover:brightness-125 transition-all cursor-pointer"
+            className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-80"
           >
-            [SUBSCRIBE]
+            Subscribe
           </button>
         </form>
       </section>

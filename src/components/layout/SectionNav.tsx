@@ -13,10 +13,7 @@ export default function SectionNav() {
     ...SECTIONS.map((s) => ({ href: `/section/${s.slug}`, label: s.label })),
   ];
   return (
-    <nav
-      aria-label="Sections"
-      className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] font-mono"
-    >
+    <nav aria-label="Sections" className="border-b border-[var(--border-subtle)]">
       <ul className="grid-container flex gap-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none]">
         {items.map((it) => {
           const active =
@@ -26,10 +23,10 @@ export default function SectionNav() {
               <Link
                 href={it.href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-block px-3 py-2.5 text-xs font-mono font-bold border-b-2 transition-colors ${
+                className={`inline-block px-3 py-2.5 text-sm transition-colors ${
                   active
-                    ? "border-[var(--accent)] text-[var(--text-main)]"
-                    : "border-transparent text-[var(--text-dim)] hover:text-[var(--text-main)] hover:border-[var(--border-bright)]"
+                    ? "font-medium text-[var(--text-main)] underline underline-offset-8 decoration-2"
+                    : "text-[var(--text-dim)] hover:text-[var(--text-main)]"
                 }`}
               >
                 {it.label}

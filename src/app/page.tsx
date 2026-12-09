@@ -148,19 +148,15 @@ export default async function HomePage({ searchParams }: PageProps) {
       {/* Terminal CLI Search Command Bar */}
       <TerminalSearch />
 
-      {/* Search Query Active Pill */}
+      {/* Active search indicator */}
       {currentQuery && (
-        <div className="flex items-center justify-between p-2.5 bg-[var(--bg-surface)] border border-[var(--accent)]/40 text-xs font-mono text-[var(--accent)]">
-          <div className="flex items-center gap-2">
-            <span className="text-[var(--text-dim)]">FILTER_REGEX:</span>
-            <span className="text-[var(--text-main)] font-bold">"{currentQuery}"</span>
-            <span className="text-[var(--text-dim)]">— MATCHED {posts.length} PACKET(S)</span>
-          </div>
-          <Link
-            href="/"
-            className="flex items-center gap-1 text-[var(--color-danger)] hover:underline"
-          >
-            <span>[RESET_FILTER]</span>
+        <div className="flex items-center justify-between text-sm text-[var(--text-dim)]">
+          <span>
+            Results for <span className="font-medium text-[var(--text-main)]">“{currentQuery}”</span> —{" "}
+            {posts.length} found
+          </span>
+          <Link href="/" className="transition-colors hover:text-[var(--text-main)] hover:underline">
+            Clear search
           </Link>
         </div>
       )}

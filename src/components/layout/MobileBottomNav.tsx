@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Globe2, Cpu, Bookmark, User } from "lucide-react";
 
-/** §8 mobile bottom navigation: Home · World · AI · Saved · Me (thumb-reachable). */
+/** Mobile bottom navigation: Home · World · AI · Saved · Me (thumb-reachable). */
 export default function MobileBottomNav() {
   const pathname = usePathname();
 
@@ -19,7 +19,7 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile"
-      className="fixed bottom-0 inset-x-0 z-40 md:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md font-mono"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-primary)]/95 backdrop-blur md:hidden"
     >
       <ul className="grid grid-cols-5">
         {items.map((it) => {
@@ -33,11 +33,11 @@ export default function MobileBottomNav() {
                 aria-current={active ? "page" : undefined}
                 className={`flex flex-col items-center gap-0.5 py-2 text-[10px] transition-colors ${
                   active
-                    ? "text-[var(--accent)]"
+                    ? "text-[var(--text-main)]"
                     : "text-[var(--text-dim)] hover:text-[var(--text-main)]"
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="h-4 w-4" />
                 {it.label}
               </Link>
             </li>

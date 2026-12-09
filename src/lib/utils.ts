@@ -16,10 +16,11 @@ export function extractHost(urlStr: string): string {
 
 export function formatTerminalDate(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date;
-  return d
-    .toISOString()
-    .replace("T", " ")
-    .replace(/\.\d{3}Z$/, "Z");
+  return d.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
 
 export function isValidUrl(urlString: string): boolean {

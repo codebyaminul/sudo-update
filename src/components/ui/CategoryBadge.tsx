@@ -24,25 +24,15 @@ const CATEGORY_VAR: Record<PostCategory, string> = {
   MARKETS: "var(--cat-markets)",
 };
 
-export default function CategoryBadge({
-  category,
-  className,
-}: CategoryBadgeProps) {
+export default function CategoryBadge({ category, className }: CategoryBadgeProps) {
   const color = CATEGORY_VAR[category] ?? "var(--text-dim)";
 
   return (
     <span
-      className={cn(
-        "inline-flex items-center px-1.5 py-0.5 text-[9px] font-mono tracking-widest uppercase border select-none font-bold",
-        className
-      )}
-      style={{
-        color,
-        borderColor: color,
-        backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)`,
-      }}
+      className={cn("inline-flex items-center text-xs font-medium select-none", className)}
+      style={{ color }}
     >
-      #{CATEGORY_LABELS[category] ?? category}
+      {CATEGORY_LABELS[category] ?? category}
     </span>
   );
 }

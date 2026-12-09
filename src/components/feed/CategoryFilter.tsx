@@ -4,7 +4,6 @@ import React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PostCategory } from "@prisma/client";
 import { CATEGORY_LABELS } from "@/types";
-import { Flame, Clock } from "lucide-react";
 
 export default function CategoryFilter() {
   const router = useRouter();
@@ -30,69 +29,36 @@ export default function CategoryFilter() {
     router.push(`/?${params.toString()}`);
   };
 
-  return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 my-4">
-      {/* Category Pills */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-        <span className="text-xs font-mono text-[var(--text-dim)] mr-1 hidden sm:inline select-none">
-          TOPIC:
-        </span>
-        <button
-          onClick={() => handleCategorySelect(null)}
-          className={`px-2.5 py-1 text-xs font-mono border transition-all select-none cursor-pointer ${
-            !currentCategory
-              ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)]"
-              : "border-[var(--border-subtle)] text-[var(--text-dim)] hover:text-[var(--accent)] hover:border-[var(--border-bright)]"
-          }`}
-        >
-          [ALL]
-        </button>
+  const pill = (active: boolean) =>
+    `rounded-full px-3 py-1 text-sm whitespace-nowrap transition-colors ${
+      active
+        ? "bg-[var(--accent)] font-medium text-[var(--bg-primary)]"
+        : "text-[var(--text-dim)] hover:bg-[var(--accent-muted)] hover:text-[var(--text-main)]"
+    }`;
 
-        {categories.map((cat) => {
-          const isSelected = currentCategory === cat;
-          return (
-            <button
-              key={cat}
-              onClick={() => handleCategorySelect(cat)}
-              className={`px-2.5 py-1 text-xs font-mono border transition-all whitespace-nowrap select-none cursor-pointer ${
-                isSelected
-                  ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)]"
-                  : "border-[var(--border-subtle)] text-[var(--text-dim)] hover:text-[var(--accent)] hover:border-[var(--border-bright)]"
-              }`}
-            >
-              [{CATEGORY_LABELS[cat]}]
-            </button>
-          );
-        })}
+  return (
+    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="flex items-center gap-1 overflow-x-auto pb-1 [scrollbar-width:none]">
+        <button onClick={() => handleCategorySelect(null)} className={pill(!currentCategory)}>
+          All
+        </button>
+        {categories.map((cat) => (
+          <button
+            key={cat}
+            onClick={() => handleCategorySelect(cat)}
+            className={pill(currentCategory === cat)}
+          >
+            {CATEGORY_LABELS[cat]}
+          </button>
+        ))}
       </div>
 
-      {/* Sort Switcher */}
-      <div className="flex items-center gap-1.5 shrink-0 select-none">
-        <span className="text-xs font-mono text-[var(--text-dim)] mr-1 hidden sm:inline">
-          RANKING:
-        </span>
-        <button
-          onClick={() => handleSortSelect("latest")}
-          className={`px-2.5 py-1 text-xs font-mono border transition-all flex items-center gap-1 cursor-pointer ${
-            currentSort === "latest"
-              ? "border-[var(--color-info)] text-[var(--color-info)] bg-[var(--color-info)]/10"
-              : "border-[var(--border-subtle)] text-[var(--text-dim)] hover:text-[var(--color-info)]"
-          }`}
-        >
-          <Clock className="w-3 h-3" />
-          <span>[LATEST]</span>
+      <div className="flex shrink-0 items-center gap-1">
+        <button onClick={() => handleSortSelect("latest")} className={pill(currentSort === "latest")}>
+          Latest
         </button>
-
-        <button
-          onClick={() => handleSortSelect("top")}
-          className={`px-2.5 py-1 text-xs font-mono border transition-all flex items-center gap-1 cursor-pointer ${
-            currentSort === "top"
-              ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)]"
-              : "border-[var(--border-subtle)] text-[var(--text-dim)] hover:text-[var(--accent)]"
-          }`}
-        >
-          <Flame className="w-3 h-3" />
-          <span>[TOP SIGNAL]</span>
+        <button onClick={() => handleSortSelect("top")} className={pill(currentSort === "top")}>
+          Top
         </button>
       </div>
     </div>

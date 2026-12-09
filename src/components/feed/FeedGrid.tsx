@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import PostCard from "@/components/feed/PostCard";
 import { PostWithAuthor } from "@/types";
-import { Terminal, PlusCircle, Keyboard, X } from "lucide-react";
+import { PlusCircle, X } from "lucide-react";
 import Link from "next/link";
 
 interface FeedGridProps {
@@ -95,23 +95,19 @@ export default function FeedGrid({ posts }: FeedGridProps) {
 
   if (posts.length === 0) {
     return (
-      <div className="w-full my-8 p-12 border border-dashed border-[var(--border-subtle)] bg-[var(--bg-card)] flex flex-col items-center justify-center text-center font-mono">
-        <div className="w-12 h-12 border border-[var(--accent)] bg-[var(--accent-muted)] flex items-center justify-center mb-3">
-          <Terminal className="w-6 h-6 text-[var(--accent)]" />
-        </div>
-        <h3 className="text-sm text-[var(--accent)] font-bold tracking-wider mb-1">
-          [ SYSTEM_BUFFER_EMPTY ]
+      <div className="my-8 flex w-full flex-col items-center justify-center p-12 text-center">
+        <h3 className="mb-1 text-base font-semibold text-[var(--text-main)]">
+          No stories found
         </h3>
-        <p className="text-xs text-[var(--text-dim)] max-w-md mb-4 leading-relaxed">
-          No verified dispatches match the current filter parameters. Operators
-          may submit new intelligence packets via the submission portal.
+        <p className="mb-4 max-w-md text-sm leading-relaxed text-[var(--text-dim)]">
+          Nothing matches the current filters. Try a different search, or submit a story yourself.
         </p>
         <Link
           href="/submit"
-          className="text-xs border border-[var(--accent)] bg-[var(--accent-muted)] px-4 py-2 text-[var(--accent)] hover:brightness-125 transition-all inline-flex items-center gap-1.5 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-80"
         >
-          <PlusCircle className="w-3.5 h-3.5" />
-          <span>&gt; TRANSMIT INTEL PACKET</span>
+          <PlusCircle className="h-4 w-4" />
+          <span>Submit a story</span>
         </Link>
       </div>
     );
@@ -119,28 +115,24 @@ export default function FeedGrid({ posts }: FeedGridProps) {
 
   return (
     <div className="space-y-4">
-      {/* Dynamic Vim Status Pill when engaged */}
+      {/* Keyboard focus indicator (j/k navigation) */}
       {focusedIndex !== null && (
-        <div className="sticky top-20 z-30 flex items-center justify-between p-2.5 bg-[var(--bg-surface)]/95 border border-[var(--accent)] text-xs font-mono text-[var(--accent)] backdrop-blur-md shadow-lg">
-          <div className="flex items-center gap-2">
-            <Keyboard className="w-4 h-4 animate-pulse text-[var(--accent)]" />
-            <span>
-              VIM_NAV: [{focusedIndex + 1}/{posts.length}] FOCUSED —{" "}
-              <span className="text-[var(--text-main)] font-bold">
-                {posts[focusedIndex]?.title.slice(0, 45)}...
-              </span>
+        <div className="sticky top-16 z-30 flex items-center justify-between rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-4 py-2 text-xs text-[var(--text-dim)] backdrop-blur">
+          <span>
+            {focusedIndex + 1} of {posts.length} —{" "}
+            <span className="font-medium text-[var(--text-main)]">
+              {posts[focusedIndex]?.title.slice(0, 45)}…
             </span>
-          </div>
-          <div className="flex items-center gap-3 text-[11px] text-[var(--text-dim)]">
-            <span className="hidden sm:inline">[ENTER] Read</span>
-            <span className="hidden sm:inline">[B] Boost</span>
-            <span className="hidden sm:inline">[O] Source</span>
+          </span>
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:inline">Enter to read · B to boost · O for source</span>
             <button
               onClick={() => setFocusedIndex(null)}
-              className="text-[var(--text-dim)] hover:text-[var(--color-danger)] transition-colors p-0.5"
+              className="p-0.5 text-[var(--text-dim)] transition-colors hover:text-[var(--text-main)]"
               title="Dismiss focus (Esc)"
+              aria-label="Dismiss focus"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>

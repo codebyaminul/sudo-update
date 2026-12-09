@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Globe2, Radio, Cpu, Flame, ExternalLink, Telescope } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import prisma from "@/lib/prisma";
 import CategoryBadge from "@/components/ui/CategoryBadge";
 import TerminalImage from "@/components/ui/TerminalImage";
@@ -161,37 +161,30 @@ function perspectives(p: FrontPost): StoredArticle["perspectives"] {
 
 function Meta({ p }: { p: FrontPost }) {
   return (
-    <span className="font-mono text-[11px] text-[var(--text-dim)]">
-      {p.sourceCount} src · {timeAgo(p.updatedAt)}
+    <span className="text-xs text-[var(--text-dim)]">
+      {p.sourceCount} source{p.sourceCount === 1 ? "" : "s"} · {timeAgo(p.updatedAt)}
     </span>
   );
 }
 
 function RegionChip({ region }: { region: string }) {
   return (
-    <span className="font-mono text-[10px] px-2 py-0.5 border border-[var(--border-bright)] text-[var(--text-dim)]">
+    <span className="rounded-full bg-[var(--accent-muted)] px-2 py-0.5 text-xs text-[var(--text-dim)]">
       {region}
     </span>
   );
 }
 
 function SectionHeading({
-  icon,
   children,
   right,
-  accent = "text-[var(--accent)]",
 }: {
-  icon: React.ReactNode;
   children: React.ReactNode;
   right?: React.ReactNode;
-  accent?: string;
 }) {
   return (
-    <div className="flex items-center justify-between mb-3">
-      <h2 className={`font-mono text-xs tracking-widest flex items-center gap-2 ${accent}`}>
-        {icon}
-        {children}
-      </h2>
+    <div className="mb-4 flex items-center justify-between">
+      <h2 className="text-base font-semibold text-[var(--text-main)]">{children}</h2>
       {right}
     </div>
   );
@@ -251,36 +244,32 @@ export default async function NewsFront() {
     <section className="space-y-10" aria-label="Top news">
       {/* ---------- Lead story + Top 5 ---------- */}
       {lead && (
-        <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-          <Link
-            href={`/dispatch/${lead.id}`}
-            className="group border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--accent)] transition-colors overflow-hidden"
-          >
+        <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
+          <Link href={`/dispatch/${lead.id}`} className="group block">
             {lead.imageUrl && (
-              <div className="border-b border-[var(--border-subtle)]">
+              <div className="overflow-hidden rounded-xl">
                 <TerminalImage src={lead.imageUrl} alt={lead.title} aspectRatio="wide" />
               </div>
             )}
-            <div className="p-5 sm:p-7">
-              <div className="flex items-center gap-2 mb-3 font-mono text-[11px]">
-                <span className="text-[var(--accent)] flex items-center gap-1">
-                  <Flame className="w-3.5 h-3.5" /> LEAD STORY
-                </span>
+            <div className="pt-4">
+              <div className="mb-2 flex items-center gap-2 text-xs text-[var(--text-dim)]">
+                <span className="font-medium text-[var(--text-main)]">Lead story</span>
+                <span aria-hidden>·</span>
                 <CategoryBadge category={lead.category} />
               </div>
-              <h2 className="reading !text-2xl sm:!text-3xl !leading-tight font-extrabold text-[var(--text-main)] group-hover:text-[var(--accent)]">
+              <h2 className="text-2xl leading-tight font-bold tracking-tight text-[var(--text-main)] group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 sm:text-3xl">
                 {lead.title}
               </h2>
               {lead.dek && (
-                <p className="reading !text-base sm:!text-lg text-[var(--text-dim)] mt-3 line-clamp-3">
+                <p className="mt-3 text-base leading-relaxed text-[var(--text-dim)] line-clamp-3 sm:text-lg">
                   {lead.dek}
                 </p>
               )}
               {keyPoints(lead).length > 0 && (
-                <ul className="reading !text-base mt-4 space-y-1.5">
+                <ul className="mt-4 space-y-1.5 text-base text-[var(--text-main)]">
                   {keyPoints(lead).slice(0, 3).map((k, i) => (
                     <li key={i} className="flex gap-2">
-                      <span className="text-[var(--accent)]">▸</span>
+                      <span aria-hidden>•</span>
                       {k.text}
                     </li>
                   ))}
@@ -295,18 +284,16 @@ export default async function NewsFront() {
             </div>
           </Link>
 
-          <div className="border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
-            <h2 className="font-mono text-xs tracking-widest text-[var(--accent)] mb-3">
-              TOP 5 RIGHT NOW
+          <div>
+            <h2 className="mb-4 text-base font-semibold text-[var(--text-main)]">
+              Top 5 right now
             </h2>
             <ol className="space-y-4">
               {top.map((p, i) => (
                 <li key={p.id} className="flex gap-3">
-                  <span className="font-mono text-lg text-[var(--border-bright)] leading-none">
-                    {i + 1}
-                  </span>
+                  <span className="text-lg leading-none text-[var(--text-dim)]">{i + 1}</span>
                   <Link href={`/dispatch/${p.id}`} className="group min-w-0">
-                    <span className="reading !text-base !leading-snug font-semibold block group-hover:text-[var(--accent)]">
+                    <span className="block text-base leading-snug font-medium text-[var(--text-main)] group-hover:underline group-hover:underline-offset-4">
                       {p.title}
                     </span>
                     <Meta p={p} />
@@ -322,32 +309,24 @@ export default async function NewsFront() {
       {byRegion.length > 0 && (
         <div>
           <SectionHeading
-            icon={<Globe2 className="w-4 h-4" />}
-            accent="text-[var(--cat-science)]"
             right={
-              <div className="hidden sm:flex gap-1">
+              <div className="hidden gap-1 sm:flex">
                 {REGIONS.slice(0, 5).map((r) => (
                   <RegionChip key={r} region={r} />
                 ))}
               </div>
             }
           >
-            AROUND THE WORLD
+            Around the world
           </SectionHeading>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {byRegion.map(({ region, post }) => (
-              <Link
-                key={region}
-                href={`/dispatch/${post.id}`}
-                className="group border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 hover:border-[var(--cat-science)] transition-colors"
-              >
-                <div className="font-mono text-[10px] tracking-widest text-[var(--cat-science)] mb-2">
-                  {region.toUpperCase()}
-                </div>
-                <div className="reading !text-base !leading-snug font-semibold group-hover:text-[var(--cat-science)]">
+              <Link key={region} href={`/dispatch/${post.id}`} className="group block">
+                <div className="mb-1.5 text-xs font-medium text-[var(--text-dim)]">{region}</div>
+                <div className="text-base leading-snug font-medium text-[var(--text-main)] group-hover:underline group-hover:underline-offset-4">
                   {post.title}
                 </div>
-                <div className="mt-2">
+                <div className="mt-1.5">
                   <Meta p={post} />
                 </div>
               </Link>
@@ -360,33 +339,28 @@ export default async function NewsFront() {
       {aiDesk.length > 0 && (
         <div>
           <SectionHeading
-            icon={<Cpu className="w-4 h-4" />}
             right={
               <Link
                 href="/section/ai"
-                className="font-mono text-[10px] text-[var(--text-dim)] hover:text-[var(--accent)] underline underline-offset-4"
+                className="text-sm text-[var(--text-dim)] transition-colors hover:text-[var(--text-main)] hover:underline"
               >
-                see all →
+                See all →
               </Link>
             }
           >
-            AI &amp; TECH DESK
+            AI &amp; tech desk
           </SectionHeading>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {aiDesk.map((p) => (
-              <Link
-                key={p.id}
-                href={`/dispatch/${p.id}`}
-                className="group border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 hover:border-[var(--accent)] transition-colors"
-              >
+              <Link key={p.id} href={`/dispatch/${p.id}`} className="group block">
                 <CategoryBadge category={p.category} />
-                <div className="reading !text-base !leading-snug font-semibold mt-2 group-hover:text-[var(--accent)]">
+                <div className="mt-1.5 text-base leading-snug font-medium text-[var(--text-main)] group-hover:underline group-hover:underline-offset-4">
                   {p.title}
                 </div>
                 {p.dek && (
-                  <p className="reading !text-sm text-[var(--text-dim)] mt-1 line-clamp-2">{p.dek}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--text-dim)] line-clamp-2">{p.dek}</p>
                 )}
-                <div className="mt-2">
+                <div className="mt-1.5">
                   <Meta p={p} />
                 </div>
               </Link>
@@ -397,29 +371,25 @@ export default async function NewsFront() {
 
       {/* ---------- Perspective of the day ---------- */}
       {perspective && (
-        <div className="border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 sm:p-6">
-          <SectionHeading icon={<Telescope className="w-4 h-4" />} accent="text-[var(--cat-science)]">
-            PERSPECTIVE OF THE DAY
-          </SectionHeading>
+        <div>
+          <SectionHeading>Perspective of the day</SectionHeading>
           <Link href={`/dispatch/${perspective.id}`} className="group block">
-            <h3 className="reading !text-xl !leading-snug font-bold group-hover:text-[var(--accent)]">
+            <h3 className="text-xl leading-snug font-semibold text-[var(--text-main)] group-hover:underline group-hover:underline-offset-4">
               {perspective.title}
             </h3>
           </Link>
           {perspectiveFrames.length > 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 mt-4">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {perspectiveFrames.slice(0, 6).map((f, i) => (
-                <div key={i} className="border border-[var(--border-subtle)] p-3">
-                  <div className="font-mono text-[10px] tracking-widest text-[var(--cat-science)] mb-1">
-                    {f.region.toUpperCase()}
-                  </div>
-                  <p className="reading !text-sm">{f.framing}</p>
+                <div key={i}>
+                  <div className="mb-1 text-xs font-medium text-[var(--text-dim)]">{f.region}</div>
+                  <p className="text-sm leading-relaxed text-[var(--text-main)]">{f.framing}</p>
                 </div>
               ))}
             </div>
           ) : (
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] text-[var(--text-dim)]">
+              <span className="text-sm text-[var(--text-dim)]">
                 One story, framed differently in each region:
               </span>
               {perspective.regions.map((r) => (
@@ -433,21 +403,21 @@ export default async function NewsFront() {
 
       {/* ---------- Desk blocks ---------- */}
       {deskBlocks.length > 0 && (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {deskBlocks.map(({ section, items }) => (
             <div key={section.slug}>
               <Link
                 href={`/section/${section.slug}`}
-                className="font-mono text-xs tracking-widest text-[var(--accent)] hover:underline mb-2 inline-block"
+                className="mb-3 inline-block text-base font-semibold text-[var(--text-main)] hover:underline"
               >
-                {section.label.toUpperCase()} →
+                {section.label} →
               </Link>
-              <ul className="space-y-2 border-t border-[var(--border-subtle)] pt-2">
+              <ul className="space-y-3 border-t border-[var(--border-subtle)] pt-3">
                 {items.map((p) => (
                   <li key={p.id}>
                     <Link
                       href={`/dispatch/${p.id}`}
-                      className="reading !text-base !leading-snug font-semibold hover:text-[var(--accent)]"
+                      className="text-base leading-snug font-medium text-[var(--text-main)] hover:underline hover:underline-offset-4"
                     >
                       {p.title}
                     </Link>
@@ -464,33 +434,28 @@ export default async function NewsFront() {
 
       {/* ---------- Live wire ---------- */}
       {wire.length > 0 && (
-        <div className="border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4">
-          <SectionHeading
-            icon={<Radio className="w-4 h-4" />}
-            accent="text-[var(--status-developing)]"
-          >
-            LIVE WIRE
-            <span className="text-[var(--text-dim)] normal-case tracking-normal">
-              · raw headlines, not yet written up
-            </span>
+        <div>
+          <SectionHeading>
+            Live wire
+            <span className="font-normal text-[var(--text-dim)]"> · raw headlines, not yet written up</span>
           </SectionHeading>
-          <ul className="divide-y divide-[var(--border-subtle)]">
+          <ul className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
             {wire.map((s) => (
-              <li key={s.id} className="py-2 flex items-start justify-between gap-3">
+              <li key={s.id} className="flex items-start justify-between gap-3 py-2.5">
                 {s.url ? (
                   <a
                     href={s.url}
                     target="_blank"
                     rel="noopener noreferrer nofollow"
-                    className="reading !text-sm hover:text-[var(--status-developing)] inline-flex gap-1"
+                    className="inline-flex gap-1 text-sm text-[var(--text-main)] hover:underline"
                   >
                     {s.title}
-                    <ExternalLink className="w-3 h-3 mt-1 shrink-0 opacity-60" />
+                    <ExternalLink className="mt-1 h-3 w-3 shrink-0 text-[var(--text-dim)]" />
                   </a>
                 ) : (
-                  <span className="reading !text-sm">{s.title}</span>
+                  <span className="text-sm text-[var(--text-main)]">{s.title}</span>
                 )}
-                <span className="font-mono text-[10px] text-[var(--text-dim)] shrink-0 text-right">
+                <span className="shrink-0 text-right text-xs text-[var(--text-dim)]">
                   {s.sourceName}
                   {s.sourceCount > 1 ? ` +${s.sourceCount - 1}` : ""} · {timeAgo(s.at)}
                 </span>
