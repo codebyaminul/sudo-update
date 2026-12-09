@@ -40,37 +40,36 @@ export default async function TodayPage() {
   const now = new Date();
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8">
+    <div className="mx-auto max-w-3xl space-y-8">
       <header className="space-y-2">
-        <p className="font-mono text-xs text-[var(--accent)]">$ cat today.md</p>
-        <h1 className="reading !text-3xl font-extrabold text-white">Today in 3 minutes</h1>
-        <p className="reading !text-base text-[#8b949e]">
+        <h1 className="text-3xl font-bold tracking-tight text-[var(--text-main)]">Today in 3 minutes</h1>
+        <p className="text-base leading-relaxed text-[var(--text-dim)]">
           The {posts.length || "top"} most important stories of the last 24 hours, ranked by how widely they are covered
           around the world. Updated {utcStamp(now)}.
         </p>
       </header>
 
       {posts.length === 0 && (
-        <p className="font-mono text-sm text-[#8b949e]">No stories yet today. The newsroom publishes every 30 minutes.</p>
+        <p className="text-sm text-[var(--text-dim)]">No stories yet today. The newsroom publishes every 30 minutes.</p>
       )}
 
       <ol className="space-y-6">
         {posts.map((p, i) => {
           const points = isStoredArticle(p.article) ? p.article.keyPoints.slice(0, 3) : [];
           return (
-            <li key={p.id} className="border-b border-[#1f2638] pb-6">
-              <div className="flex items-center gap-2 font-mono text-[11px] text-[#8b949e] mb-1">
-                <span className="text-[var(--accent)] text-base">{String(i + 1).padStart(2, "0")}</span>
+            <li key={p.id} className="border-b border-[var(--border-subtle)] pb-6">
+              <div className="mb-1 flex items-center gap-2 text-xs text-[var(--text-dim)]">
+                <span className="text-base font-semibold text-[var(--text-main)]">{i + 1}</span>
                 <CategoryBadge category={p.category} />
                 <span>{p.sourceCount} sources · {timeAgo(p.updatedAt)}</span>
               </div>
-              <Link href={`/dispatch/${p.id}`} className="reading !text-xl font-bold text-white hover:text-[var(--accent)] block">
+              <Link href={`/dispatch/${p.id}`} className="block text-xl font-semibold text-[var(--text-main)] hover:underline">
                 {p.title}
               </Link>
-              <ul className="reading !text-base mt-2 space-y-1">
+              <ul className="mt-2 space-y-1 text-base text-[var(--text-main)]">
                 {points.map((k, j) => (
                   <li key={j} className="flex gap-2">
-                    <span className="text-[var(--accent)]">▸</span>
+                    <span aria-hidden>•</span>
                     {k.text}
                   </li>
                 ))}

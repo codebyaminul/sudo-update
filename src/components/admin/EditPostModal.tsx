@@ -7,7 +7,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
-import { X, Save } from "lucide-react";
+import { X } from "lucide-react";
 
 interface EditPostModalProps {
   post: PostWithAuthor;
@@ -52,26 +52,22 @@ export default function EditPostModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs font-mono">
-      <div className="w-full max-w-2xl bg-[#0d121a] border border-[#00ff66]/70 shadow-[0_0_25px_rgba(0,255,102,0.2)]">
-        {/* Modal Terminal Header */}
-        <div className="flex items-center justify-between px-4 py-2.5 bg-[#111620] border-b border-[#1f2937]">
-          <div className="flex items-center gap-2 text-xs text-[#00ff66]">
-            <span className="w-2 h-2 bg-[#00ff66] inline-block animate-pulse" />
-            <span>ROOT_OVERRIDE_EDITOR // ID: {post.id.slice(-6)}</span>
-          </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-xl">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
+          <span className="text-sm font-medium text-[var(--text-main)]">Edit story</span>
           <button
             onClick={onClose}
-            className="text-[#9ca3af] hover:text-[#ff5555] transition-colors p-1"
+            className="p-1 text-[var(--text-dim)] transition-colors hover:text-[var(--text-main)]"
+            aria-label="Close editor"
           >
-            <X className="w-4 h-4" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Modal Form */}
-        <form onSubmit={handleSave} className="p-6 space-y-4">
+        <form onSubmit={handleSave} className="space-y-4 p-6">
           <div className="space-y-1">
-            <label className="text-xs text-[#8b949e]">Headline Title</label>
+            <label className="block text-sm text-[var(--text-dim)]">Headline</label>
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -80,7 +76,7 @@ export default function EditPostModal({
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs text-[#8b949e]">Category</label>
+            <label className="block text-sm text-[var(--text-dim)]">Category</label>
             <Select
               options={categoryOptions}
               value={category}
@@ -89,7 +85,7 @@ export default function EditPostModal({
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs text-[#8b949e]">Content Briefing</label>
+            <label className="block text-sm text-[var(--text-dim)]">Content</label>
             <Textarea
               rows={5}
               value={content}
@@ -98,13 +94,12 @@ export default function EditPostModal({
             />
           </div>
 
-          <div className="pt-3 border-t border-[#1f2937] flex items-center justify-end gap-3">
+          <div className="flex items-center justify-end gap-3 border-t border-[var(--border-subtle)] pt-4">
             <Button variant="ghost" type="button" onClick={onClose}>
-              ABORT
+              Cancel
             </Button>
             <Button variant="primary" type="submit" isLoading={isSaving}>
-              <Save className="w-4 h-4" />
-              SAVE & STAGE
+              Save changes
             </Button>
           </div>
         </form>

@@ -1,6 +1,7 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import FollowCta from "@/components/news/FollowCta";
 import { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { PostStatus } from "@prisma/client";
@@ -12,21 +13,11 @@ import SourceBadge from "@/components/feed/SourceBadge";
 import BoostButton from "@/components/feed/BoostButton";
 import CommentSection from "@/components/dispatch/CommentSection";
 import ShareCommandButton from "@/components/dispatch/ShareCommandButton";
-import { formatTerminalDate } from "@/lib/utils";
 import NewsArticleView from "@/components/news/NewsArticleView";
 import { isStoredArticle } from "@/lib/article";
 import { PostWithAuthor } from "@/types";
-import {
-  Terminal,
-  ArrowLeft,
-  Clock,
-  User,
-  ShieldCheck,
-  ExternalLink,
-  Cpu,
-  Hash,
-  FileText,
-} from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
+import { timeAgo, utcStamp } from "@/components/news/time";
 
 interface DispatchPageProps {
   params: Promise<{ id: string }>;
@@ -143,7 +134,6 @@ async function getPostData(
         hasBoosted: Boolean(dbPost.boosts && dbPost.boosts.length > 0),
       };
 
-      // Fetch 3 related posts from same category
       const related = await prisma.post.findMany({
         where: {
           category: dbPost.category,
@@ -166,7 +156,6 @@ async function getPostData(
     console.error("Database lookup error:", err);
   }
 
-  // Fallback to demo data
   const demoPost = DEMO_POSTS.find((p) => p.id === id);
   if (demoPost) {
     const related = DEMO_POSTS.filter(
@@ -222,167 +211,159 @@ export default async function DispatchDetailPage({ params }: DispatchPageProps) 
     );
   }
 
-  const authorName = post.author?.name || post.author?.email || "anonymous_operator";
+  const authorName = post.author?.name || post.author?.email || "anonymous";
   const wordCount = post.content.split(/\s+/).filter(Boolean).length;
-  const simulatedHash = `0x${Buffer.from(post.id + post.createdAt)
-    .toString("hex")
-    .slice(0, 16)}`;
+
+  const regions = post.regions ?? [];
+  const readingMinutes = Math.max(1, Math.round(wordCount / 200));
 
   return (
-    <article className="space-y-8 font-mono select-none">
-      {/* Navigation Breadcrumb */}
-      <div className="flex items-center justify-between text-xs text-[#8b949e]">
+    <article className="space-y-8">
+      <div className="flex items-center justify-between text-sm text-[var(--text-dim)]">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 hover:text-[var(--accent)] transition-colors py-1 px-2 border border-transparent hover:border-[#1f2638] bg-[#090d14]"
+          className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--text-main)]"
         >
-          <ArrowLeft className="w-3.5 h-3.5 text-[var(--accent)]" />
-          <span>guest@sudoupdate:~$ cd /dispatches // RETURN</span>
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>All stories</span>
         </Link>
-        <span className="text-[11px] text-[#4b5563] hidden sm:inline">
-          PACKET_ID: {post.id}
-        </span>
+        <ShareCommandButton postId={post.id} />
       </div>
 
-      {/* Main Dispatch Terminal Header Box */}
-      <div className="border border-[#1f2638] bg-[#0c1018] p-6 sm:p-8 hud-chamfer-top space-y-4 relative overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2 flex-wrap">
-            <CategoryBadge category={post.category} />
-            <span className="text-[#32435e]">|</span>
-            <span className="flex items-center gap-1.5 text-[var(--accent)] font-bold">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              STATUS: ROOT_VERIFIED
-            </span>
-            <span className="text-[#32435e]">|</span>
-            <span className="flex items-center gap-1 text-[#6b7280]">
-              <Clock className="w-3.5 h-3.5 text-[#4b5563]" />
-              {formatTerminalDate(post.createdAt)}
-            </span>
-          </div>
-
-          <Link
-            href={`/operator/${post.author?.id || post.authorId || "root"}`}
-            className="flex items-center gap-1.5 text-[#9ca3af] hover:text-[var(--accent)] transition-colors"
-            title={`Inspect @${authorName} dossier`}
-          >
-            <User className="w-3.5 h-3.5 text-[var(--accent)]" />
-            <span>TRANSMITTED BY:</span>
-            <span className="text-[#e6edf3] font-bold hover:underline">
-              @{authorName}
-            </span>
-          </Link>
+      {/* ---------- Header ---------- */}
+      <header className="measure space-y-4">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-[var(--text-dim)]">
+          <CategoryBadge category={post.category} />
+          <span aria-hidden>·</span>
+          <span>Verified</span>
+          <span aria-hidden>·</span>
+          <span>
+            {post.sourceCount} source{post.sourceCount === 1 ? "" : "s"}
+          </span>
+          {post.confidence != null && (
+            <>
+              <span aria-hidden>·</span>
+              <span>{post.confidence}% confidence</span>
+            </>
+          )}
         </div>
 
-        {/* Title */}
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#e6edf3] leading-tight tracking-tight">
+        <h1 className="text-3xl leading-tight font-bold tracking-tight text-[var(--text-main)] sm:text-4xl">
           {post.title}
         </h1>
 
-        {/* Action HUD: Boost, Source Link, Share Command */}
-        <div className="pt-4 border-t border-[#1f2638] flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <BoostButton
-              postId={post.id}
-              initialCount={post._count?.boosts ?? 0}
-              initialHasBoosted={post.hasBoosted ?? false}
-            />
-            <a
-              href={post.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border border-[#2d3b55] bg-[#111724] text-[#00f0ff] hover:border-[#00f0ff] transition-all cursor-pointer shadow-[0_0_8px_rgba(0,240,255,0.15)]"
+        {post.dek && (
+          <p className="text-lg leading-relaxed text-[var(--text-dim)] sm:text-xl">{post.dek}</p>
+        )}
+
+        <div className="space-y-1 border-t border-[var(--border-subtle)] pt-3 text-sm text-[var(--text-dim)]">
+          <div>
+            By{" "}
+            <Link
+              href={`/operator/${post.author?.id || post.authorId || "root"}`}
+              className="font-medium text-[var(--text-main)] hover:underline"
+              title={`More from @${authorName}`}
             >
-              <ExternalLink className="w-3.5 h-3.5" />
-              <span>[ ACCESS RAW SOURCE ↗ ]</span>
-            </a>
+              @{authorName}
+            </Link>{" "}
+            · {readingMinutes} min read
           </div>
-
-          <div className="flex items-center gap-2">
-            <ShareCommandButton postId={post.id} />
-            <SourceBadge url={post.sourceUrl} />
+          <div>
+            Published {utcStamp(post.createdAt)} ({timeAgo(post.createdAt)})
+            {post.updatedAt.getTime() - post.createdAt.getTime() > 60_000 && (
+              <> · Updated {timeAgo(post.updatedAt)}</>
+            )}
           </div>
+          {regions.length > 0 && <div>{regions.join(" · ")}</div>}
         </div>
-      </div>
 
-      {/* Featured Graphic if present */}
-      {post.imageUrl && (
-        <div className="border border-[#1f2638] bg-[#0c1018] overflow-hidden hud-chamfer">
-          <TerminalImage
-            src={post.imageUrl}
-            alt={post.title}
-            aspectRatio="wide"
+        <div className="flex flex-wrap items-center gap-4 pt-1 text-sm">
+          <BoostButton
+            postId={post.id}
+            initialCount={post._count?.boosts ?? 0}
+            initialHasBoosted={post.hasBoosted ?? false}
           />
+          <a
+            href={post.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-[var(--text-dim)] transition-colors hover:text-[var(--text-main)] hover:underline"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            <span>Original source</span>
+          </a>
+          <SourceBadge url={post.sourceUrl} />
         </div>
+      </header>
+
+      {/* ---------- Hero image ---------- */}
+      {post.imageUrl && (
+        <figure className="measure overflow-hidden rounded-xl">
+          <TerminalImage src={post.imageUrl} alt={post.title} aspectRatio="wide" />
+        </figure>
       )}
 
-      {/* Dispatch Intelligence Briefing Content */}
-      <div className="border border-[#1f2638] bg-[#0b0f17] p-6 sm:p-8 hud-chamfer space-y-6">
-        <div className="flex items-center justify-between border-b border-[#1a2333] pb-3 text-xs text-[#8b949e]">
-          <div className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-[var(--accent)]" />
-            <span className="font-bold text-[#e6edf3]">
-              // DEBRIEF_PAYLOAD_CONTENT
-            </span>
-          </div>
-          <div className="flex items-center gap-3 text-[11px] text-[#6b7280]">
-            <span>{wordCount} WORDS</span>
-            <span className="text-[#32435e]">|</span>
-            <span>{post.content.length} CHARS</span>
-          </div>
-        </div>
+      {/* ---------- Body ---------- */}
+      <div className="reading measure whitespace-pre-line">{post.content}</div>
 
-        {/* Content Body */}
-        <div className="text-sm sm:text-base text-[#d1d5db] leading-relaxed whitespace-pre-line space-y-4">
-          {post.content}
-        </div>
+      {/* ---------- About ---------- */}
+      <section className="measure space-y-2 text-sm text-[var(--text-dim)]">
+        <h2 className="text-base font-semibold text-[var(--text-main)]">About this story</h2>
+        <p>
+          Community-submitted and verified by an editor before publishing. Spotted an error?
+          Leave a note in the comments below and an editor will review it.
+        </p>
+      </section>
 
-        {/* Cryptographic verification footer */}
-        <div className="pt-4 border-t border-[#1a2333] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#4b5563]">
-          <div className="flex items-center gap-2">
-            <Cpu className="w-3 h-3 text-[var(--accent)]" />
-            <span>HASH: {simulatedHash}</span>
-          </div>
-          <div>ROOT_CLEARANCE_CHECK: SIGNATURE_VALID // ED25519</div>
-        </div>
-      </div>
-
-      {/* Related Dispatches */}
-      {related.length > 0 && (
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 text-xs text-[#8b949e] border-b border-[#1f2638] pb-2">
-            <Terminal className="w-3.5 h-3.5 text-[var(--accent)]" />
-            <span>
-              // CORRELATED_INTELLIGENCE [CATEGORY: {post.category}]
-            </span>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {related.map((rel) => (
-              <Link
-                key={rel.id}
-                href={`/dispatch/${rel.id}`}
-                className="p-4 border border-[#1a2333] bg-[#0c1018] hover:border-[var(--accent)] transition-all hud-chamfer flex flex-col justify-between group"
+      {/* ---------- Sources ---------- */}
+      <section className="measure" aria-label="Sources">
+        <h2 className="mb-3 text-base font-semibold text-[var(--text-main)]">Sources</h2>
+        <ol className="space-y-2">
+          <li className="flex gap-3 text-sm">
+            <span className="shrink-0 text-[var(--text-dim)]">1.</span>
+            <div className="min-w-0">
+              <a
+                href={post.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="inline-flex items-start gap-1 text-[var(--text-main)] hover:underline"
               >
-                <div>
-                  <div className="flex items-center justify-between text-[10px] text-[#6b7280] mb-2">
-                    <CategoryBadge category={rel.category} />
-                    <span>{formatTerminalDate(rel.createdAt)}</span>
-                  </div>
-                  <h4 className="text-xs font-bold text-[#e6edf3] group-hover:text-[var(--accent)] transition-colors line-clamp-2 leading-snug mb-2">
-                    {rel.title}
-                  </h4>
+                {post.sourceUrl}
+                <ExternalLink className="mt-1 h-3 w-3 shrink-0 text-[var(--text-dim)]" />
+              </a>
+              <div className="text-xs text-[var(--text-dim)]">
+                Primary source · {timeAgo(post.createdAt)}
+              </div>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      {/* ---------- Related ---------- */}
+      {related.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-base font-semibold text-[var(--text-main)]">More on this topic</h2>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {related.map((rel) => (
+              <Link key={rel.id} href={`/dispatch/${rel.id}`} className="group block">
+                <div className="mb-1.5 flex items-center gap-2 text-xs text-[var(--text-dim)]">
+                  <CategoryBadge category={rel.category} />
+                  <span>{timeAgo(rel.createdAt)}</span>
                 </div>
-                <div className="pt-2 border-t border-[#161d2a] text-[10px] text-[#8b949e] flex items-center justify-between">
-                  <span>[ ▲ {rel._count?.boosts ?? 0} SIGNAL ]</span>
-                  <span className="text-[var(--accent)]">&gt; INSPECT</span>
+                <h3 className="text-base leading-snug font-medium text-[var(--text-main)] group-hover:underline group-hover:underline-offset-4 line-clamp-2">
+                  {rel.title}
+                </h3>
+                <div className="mt-1.5 text-xs text-[var(--text-dim)]">
+                  {rel._count?.boosts ?? 0} boosts
                 </div>
               </Link>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Interactive Field Notes Comment Thread */}
+      <FollowCta />
+
       <CommentSection
         postId={post.id}
         initialComments={post.comments || []}

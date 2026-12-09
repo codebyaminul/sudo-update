@@ -54,7 +54,7 @@ const sections: { title: string; body: React.ReactNode }[] = [
       <>
         We summarise in our own words and always link to the original reporting, so readers can go to the source. We do
         not republish full articles or news photographs. The full list of sources and their health is public on the{" "}
-        <Link href="/status" className="text-[var(--accent)] underline">status page</Link>. Publishers who prefer not to
+        <Link href="/status" className="underline">status page</Link>. Publishers who prefer not to
         be included can ask to be removed.
       </>
     ),
@@ -81,14 +81,15 @@ const sections: { title: string; body: React.ReactNode }[] = [
 
 export default function AboutPage() {
   return (
-    <div className="max-w-3xl mx-auto space-y-8">
+    <div className="mx-auto max-w-3xl space-y-8">
       <header>
-        <p className="font-mono text-xs text-[var(--accent)]">$ man sudo-update</p>
-        <h1 className="reading !text-3xl font-extrabold text-white mt-1">About Sudo Update & our editorial policy</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-[var(--text-main)]">
+          About Sudo Update &amp; our editorial policy
+        </h1>
       </header>
       {sections.map((s) => (
         <section key={s.title}>
-          <h2 className="reading !text-xl font-bold text-white mb-2">{s.title}</h2>
+          <h2 className="mb-2 text-xl font-semibold text-[var(--text-main)]">{s.title}</h2>
           <p className="reading">{s.body}</p>
         </section>
       ))}

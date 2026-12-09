@@ -3,7 +3,6 @@ import prisma from "@/lib/prisma";
 import { isCurrentUserAdmin, getCurrentUser } from "@/lib/auth-utils";
 import ModerationTable from "@/components/admin/ModerationTable";
 import { PostStatus } from "@prisma/client";
-import { ShieldAlert, Terminal } from "lucide-react";
 import Link from "next/link";
 import { PostWithAuthor } from "@/types";
 import { DEMO_PENDING_POSTS } from "@/lib/mock-data";
@@ -16,38 +15,33 @@ export default async function AdminPage() {
 
   if (!isAdmin) {
     return (
-      <div className="max-w-xl mx-auto my-12 p-6 sm:p-8 border border-[#ff5555] bg-[#120a0d] font-mono text-center space-y-4">
-        <div className="w-12 h-12 mx-auto border border-[#ff5555] bg-[#ff5555]/10 flex items-center justify-center text-[#ff5555]">
-          <ShieldAlert className="w-6 h-6" />
-        </div>
+      <div className="mx-auto my-12 max-w-xl space-y-4 text-center">
+        <h1 className="text-xl font-semibold text-[var(--text-main)]">Access denied</h1>
 
-        <h1 className="text-lg font-bold text-[#ff5555] tracking-wide">
-          [ 403_ACCESS_DENIED: ROOT_PRIVILEGES_REQUIRED ]
-        </h1>
-
-        <p className="text-xs text-[#9ca3af] leading-relaxed">
+        <p className="text-sm leading-relaxed text-[var(--text-dim)]">
           {user ? (
             <>
-              Operator identity <span className="text-[#e5e7eb]">@{user.email}</span> is not registered in the root authorization whitelist (`ADMIN_EMAIL`).
+              <span className="text-[var(--text-main)]">{user.email}</span> doesn&apos;t have admin
+              access. Admins are configured with the ADMIN_EMAIL environment variable.
             </>
           ) : (
-            <>Anonymous session detected. Root command & control requires active credentials.</>
+            <>You need to sign in with an admin account to view this page.</>
           )}
         </p>
 
-        <div className="pt-2 flex items-center justify-center gap-3">
+        <div className="flex items-center justify-center gap-3 pt-2">
           <Link
             href="/"
-            className="px-3 py-1.5 border border-[#374151] text-[#9ca3af] text-xs font-mono hover:text-[#e5e7eb] hover:border-[#9ca3af]"
+            className="rounded-full border border-[var(--border-bright)] px-4 py-2 text-sm text-[var(--text-dim)] transition-colors hover:border-[var(--text-dim)] hover:text-[var(--text-main)]"
           >
-            [ RETURN TO DISPATCHES ]
+            Back to stories
           </Link>
           {!user && (
             <Link
               href="/auth/signin"
-              className="px-3 py-1.5 border border-[#00ff66] bg-[#00ff66]/10 text-[#00ff66] text-xs font-mono hover:bg-[#00ff66]/20 shadow-[0_0_8px_rgba(0,255,102,0.2)]"
+              className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-80"
             >
-              [ AUTHENTICATE ]
+              Sign in
             </Link>
           )}
         </div>
@@ -55,7 +49,6 @@ export default async function AdminPage() {
     );
   }
 
-  // Fetch pending posts for moderation triage
   let pendingPosts: PostWithAuthor[] = [];
   try {
     const records = await prisma.post.findMany({
@@ -83,37 +76,21 @@ export default async function AdminPage() {
     // Database unreachable locally
   }
 
-  // Fallback to demo pending dispatches for local testing if DB is empty or disconnected
   if (pendingPosts.length === 0) {
     pendingPosts = DEMO_PENDING_POSTS;
   }
 
   return (
     <div className="space-y-6">
-      {/* Root Command Header */}
-      <div className="border border-[#1f2638] bg-[#0c1018] p-4 sm:p-6 hud-chamfer-top">
-        <div className="flex items-center gap-2 text-xs font-mono text-[#ff5555] mb-2">
-          <Terminal className="w-4 h-4" />
-          <span>root@{user?.email}:~$ sudo moderate --queue=pending</span>
-        </div>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold font-mono text-[#e5e7eb] tracking-tight">
-              ROOT COMMAND & CONTROL // <span className="text-[#00ff66]">TRIAGE BUFFER</span>
-            </h1>
-            <p className="text-xs font-mono text-[#8b949e] mt-1">
-              Review, edit, authorize, or reject incoming community dispatches before public mirroring.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 text-xs font-mono border border-[#ff5555]/50 bg-[#ff5555]/10 text-[#ff5555]">
-              [PRIVILEGE: ROOT_LEVEL]
-            </span>
-          </div>
-        </div>
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-main)]">
+          Moderation queue
+        </h1>
+        <p className="mt-1 text-sm text-[var(--text-dim)]">
+          Review, edit, approve, or reject community submissions before they appear on the site.
+        </p>
       </div>
 
-      {/* Moderation Table */}
       <ModerationTable initialPosts={pendingPosts} />
     </div>
   );

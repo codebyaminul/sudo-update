@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-export type TerminalTheme = "matrix" | "amber" | "cyan" | "synthwave";
+export type TerminalTheme = "light" | "dark";
 
 interface ThemeContextType {
   theme: TerminalTheme;
@@ -12,25 +12,21 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: "matrix",
+  theme: "light",
   setTheme: () => {},
-  scanlines: true,
+  scanlines: false,
   toggleScanlines: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<TerminalTheme>("matrix");
-  const [scanlines, setScanlines] = useState<boolean>(true);
-  const [mounted, setMounted] = useState<boolean>(false);
+  const [theme, setThemeState] = useState<TerminalTheme>("light");
 
   useEffect(() => {
-    const savedTheme = (localStorage.getItem("sudo_theme") as TerminalTheme) || "matrix";
-    const savedScanlines = localStorage.getItem("sudo_scanlines") !== "false";
-    
-    setThemeState(savedTheme);
-    setScanlines(savedScanlines);
-    document.documentElement.setAttribute("data-theme", savedTheme);
-    setMounted(true);
+    const saved = localStorage.getItem("sudo_theme");
+    // Migrate old terminal themes: anything that isn't "dark" becomes light.
+    const initial: TerminalTheme = saved === "dark" ? "dark" : "light";
+    setThemeState(initial);
+    document.documentElement.setAttribute("data-theme", initial);
   }, []);
 
   const setTheme = (newTheme: TerminalTheme) => {
@@ -39,22 +35,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.setAttribute("data-theme", newTheme);
   };
 
-  const toggleScanlines = () => {
-    setScanlines((prev) => {
-      const next = !prev;
-      localStorage.setItem("sudo_scanlines", String(next));
-      return next;
-    });
-  };
+  // Scanlines are gone in the minimal design; kept as a no-op for compatibility.
+  const toggleScanlines = () => {};
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, scanlines, toggleScanlines }}>
-      {scanlines && (
-        <div
-          className="fixed inset-0 terminal-scanlines z-50 pointer-events-none opacity-40"
-          aria-hidden="true"
-        />
-      )}
+    <ThemeContext.Provider value={{ theme, setTheme, scanlines: false, toggleScanlines }}>
       {children}
     </ThemeContext.Provider>
   );

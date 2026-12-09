@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ExternalLink, Radio, Rss } from "lucide-react";
+import { ExternalLink, Rss } from "lucide-react";
 import prisma from "@/lib/prisma";
 import { SECTIONS, sectionBySlug, type Section } from "@/lib/sections";
 import { isStoredArticle } from "@/lib/article";
@@ -68,7 +68,7 @@ type P = Awaited<ReturnType<typeof load>>["posts"][number];
 
 function Meta({ p }: { p: P }) {
   return (
-    <div className="font-mono text-[10px] text-[#8b949e] flex flex-wrap gap-x-2">
+    <div className="flex flex-wrap gap-x-2 text-xs text-[var(--text-dim)]">
       <span>{p.sourceCount} sources</span>
       {p.regions.slice(0, 3).length > 0 && <span>· {p.regions.slice(0, 3).join(", ")}</span>}
       <span>· {timeAgo(p.updatedAt)}</span>
@@ -88,7 +88,6 @@ export default async function SectionPage({ params }: Props) {
     // database unavailable: show the empty state
   }
 
-  // Lead = the most widely covered full article from the last 24 hours, else the newest.
   const ranked = [...data.posts].sort((a, b) => {
     const fresh = (p: P) => (isWithinHours(p.updatedAt.toISOString(), 24) ? 100 : 0) + (p.tier === "FULL" ? 10 : 0) + (p.story?.score ?? 0);
     return fresh(b) - fresh(a);
@@ -100,39 +99,39 @@ export default async function SectionPage({ params }: Props) {
 
   return (
     <div className="space-y-8">
-      <header className="border-b border-[#1f2638] pb-4 flex flex-wrap items-end justify-between gap-3">
+      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
         <div>
-          <h1 className="reading !text-3xl sm:!text-4xl font-extrabold text-white">{section.label}</h1>
-          <p className="reading !text-base text-[#8b949e] mt-1">{section.blurb}</p>
+          <h1 className="text-3xl font-bold tracking-tight text-[var(--text-main)] sm:text-4xl">{section.label}</h1>
+          <p className="mt-1 text-base text-[var(--text-dim)]">{section.blurb}</p>
         </div>
-        <a href={`/api/feed?category=${section.category}`} className="font-mono text-[11px] text-[#8b949e] hover:text-[var(--accent)] inline-flex items-center gap-1">
-          <Rss className="w-3.5 h-3.5" /> feed
+        <a href={`/api/feed?category=${section.category}`} className="inline-flex items-center gap-1 text-sm text-[var(--text-dim)] transition-colors hover:text-[var(--text-main)]">
+          <Rss className="h-3.5 w-3.5" /> Feed
         </a>
       </header>
 
       {!lead && data.wire.length === 0 && (
-        <p className="font-mono text-sm text-[#8b949e]">No {section.label} stories yet. The newsroom checks for news every 30 minutes.</p>
+        <p className="text-sm text-[var(--text-dim)]">No {section.label} stories yet. The newsroom checks for news every 30 minutes.</p>
       )}
 
       {lead && (
-        <div className="grid gap-6 lg:grid-cols-3">
-          <Link href={`/dispatch/${lead.id}`} className={`group ${secondary.length ? "lg:col-span-2" : "lg:col-span-3"} border border-[#1f2638] bg-[#0c1018] p-5 hover:border-[var(--accent)] transition-colors`}>
-            <h2 className="reading !text-2xl sm:!text-3xl !leading-tight font-extrabold text-white group-hover:text-[var(--accent)]">{lead.title}</h2>
-            {lead.dek && <p className="reading !text-base text-[#c9d1d9] mt-2">{lead.dek}</p>}
-            <ul className="reading !text-sm mt-3 space-y-1">
+        <div className="grid gap-8 lg:grid-cols-3">
+          <Link href={`/dispatch/${lead.id}`} className={`group block ${secondary.length ? "lg:col-span-2" : "lg:col-span-3"}`}>
+            <h2 className="text-2xl leading-tight font-bold tracking-tight text-[var(--text-main)] group-hover:underline group-hover:underline-offset-4 sm:text-3xl">{lead.title}</h2>
+            {lead.dek && <p className="mt-2 text-base leading-relaxed text-[var(--text-dim)]">{lead.dek}</p>}
+            <ul className="mt-3 space-y-1 text-sm text-[var(--text-main)]">
               {leadPoints.map((k, i) => (
                 <li key={i} className="flex gap-2">
-                  <span className="text-[var(--accent)]">▸</span>
+                  <span aria-hidden>•</span>
                   {k.text}
                 </li>
               ))}
             </ul>
             <div className="mt-3"><Meta p={lead} /></div>
           </Link>
-          {secondary.length > 0 && <div className="space-y-3">
+          {secondary.length > 0 && <div className="space-y-4">
             {secondary.map((p) => (
-              <Link key={p.id} href={`/dispatch/${p.id}`} className="group block border-b border-[#1f2638] pb-3">
-                <div className="reading !text-base !leading-snug font-semibold group-hover:text-[var(--accent)]">{p.title}</div>
+              <Link key={p.id} href={`/dispatch/${p.id}`} className="group block border-b border-[var(--border-subtle)] pb-4">
+                <div className="text-base leading-snug font-medium text-[var(--text-main)] group-hover:underline group-hover:underline-offset-4">{p.title}</div>
                 <div className="mt-1"><Meta p={p} /></div>
               </Link>
             ))}
@@ -142,13 +141,13 @@ export default async function SectionPage({ params }: Props) {
 
       {latest.length > 0 && (
         <section>
-          <h2 className="font-mono text-xs tracking-widest text-[var(--accent)] mb-3">LATEST IN {section.label.toUpperCase()}</h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <h2 className="mb-4 text-base font-semibold text-[var(--text-main)]">Latest in {section.label}</h2>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {latest.map((p) => (
-              <Link key={p.id} href={`/dispatch/${p.id}`} className="group border border-[#1f2638] bg-[#0c1018] p-4 hover:border-[var(--accent)] transition-colors">
-                <div className="reading !text-base !leading-snug font-semibold group-hover:text-[var(--accent)]">{p.title}</div>
-                {p.dek && <p className="reading !text-sm text-[#8b949e] mt-1 line-clamp-2">{p.dek}</p>}
-                <div className="mt-2"><Meta p={p} /></div>
+              <Link key={p.id} href={`/dispatch/${p.id}`} className="group block">
+                <div className="text-base leading-snug font-medium text-[var(--text-main)] group-hover:underline group-hover:underline-offset-4">{p.title}</div>
+                {p.dek && <p className="mt-1 text-sm leading-relaxed text-[var(--text-dim)] line-clamp-2">{p.dek}</p>}
+                <div className="mt-1.5"><Meta p={p} /></div>
               </Link>
             ))}
           </div>
@@ -156,19 +155,19 @@ export default async function SectionPage({ params }: Props) {
       )}
 
       {data.wire.length > 0 && (
-        <section className="border border-[#1f2638] bg-[#0b0f17] p-4">
-          <h2 className="font-mono text-xs tracking-widest text-[#ffb454] mb-3 flex items-center gap-2">
-            <Radio className="w-4 h-4" /> {section.label.toUpperCase()} WIRE
-            <span className="text-[#8b949e] normal-case tracking-normal">· raw headlines, not yet written up</span>
+        <section>
+          <h2 className="mb-3 text-base font-semibold text-[var(--text-main)]">
+            {section.label} wire
+            <span className="font-normal text-[var(--text-dim)]"> · raw headlines, not yet written up</span>
           </h2>
-          <ul className="divide-y divide-[#161d2a]">
+          <ul className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
             {data.wire.map((s) => (
-              <li key={s.id} className="py-2 flex items-start justify-between gap-3">
-                <a href={s.items[0]?.url} target="_blank" rel="noopener noreferrer nofollow" className="reading !text-sm hover:text-[#ffb454] inline-flex gap-1">
+              <li key={s.id} className="flex items-start justify-between gap-3 py-2.5">
+                <a href={s.items[0]?.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex gap-1 text-sm text-[var(--text-main)] hover:underline">
                   {s.title}
-                  <ExternalLink className="w-3 h-3 mt-1 shrink-0 opacity-60" />
+                  <ExternalLink className="mt-1 h-3 w-3 shrink-0 text-[var(--text-dim)]" />
                 </a>
-                <span className="font-mono text-[10px] text-[#8b949e] shrink-0 text-right">
+                <span className="shrink-0 text-right text-xs text-[var(--text-dim)]">
                   {s.items[0]?.source.name}
                   {s.sourceCount > 1 ? ` +${s.sourceCount - 1}` : ""} · {timeAgo(s.lastSeenAt)}
                 </span>
@@ -179,7 +178,7 @@ export default async function SectionPage({ params }: Props) {
       )}
 
       {section.category === "MARKETS" && (
-        <p className="font-mono text-[11px] text-[#8b949e]">
+        <p className="text-xs text-[var(--text-dim)]">
           Markets coverage is news, not financial advice. Prices and figures are as reported by the linked sources at the time of writing.
         </p>
       )}

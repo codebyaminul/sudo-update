@@ -10,7 +10,7 @@ import TerminalImage from "@/components/ui/TerminalImage";
 import SourceBadge from "@/components/feed/SourceBadge";
 import EditPostModal from "@/components/admin/EditPostModal";
 import { formatTerminalDate } from "@/lib/utils";
-import { Check, X, Edit3, ShieldAlert, CheckCircle, RefreshCw } from "lucide-react";
+import { Check, X, Edit3, CheckCircle } from "lucide-react";
 
 interface ModerationTableProps {
   initialPosts: PostWithAuthor[];
@@ -50,12 +50,12 @@ export default function ModerationTable({
       setPosts((prev) => prev.filter((p) => p.id !== id));
       setNotification({
         type: "success",
-        message: `Dispatch ${id.slice(-6)} successfully marked as [${status}]. Public feed cache refreshed.`,
+        message: `Story marked as ${status.toLowerCase()}.`,
       });
     } catch {
       setNotification({
         type: "error",
-        message: "Network fault encountered during moderation dispatch.",
+        message: "Network error — please try again.",
       });
     } finally {
       setLoadingId(null);
@@ -95,12 +95,12 @@ export default function ModerationTable({
       );
       setNotification({
         type: "success",
-        message: `Dispatch ${id.slice(-6)} payload updated in queue buffer.`,
+        message: "Story updated.",
       });
     } catch {
       setNotification({
         type: "error",
-        message: "Failed to persist modifications.",
+        message: "Network error — please try again.",
       });
     } finally {
       setLoadingId(null);
@@ -108,70 +108,59 @@ export default function ModerationTable({
   };
 
   return (
-    <div className="space-y-4 font-mono">
-      {/* Toast Notification */}
+    <div className="space-y-4">
       {notification && (
         <div
-          className={`p-3 border text-xs flex items-center justify-between ${
+          className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm ${
             notification.type === "success"
-              ? "bg-[#00ff66]/10 border-[#00ff66] text-[#00ff66]"
-              : "bg-[#ff5555]/10 border-[#ff5555] text-[#ff5555]"
+              ? "bg-[var(--accent-muted)] text-[var(--text-main)]"
+              : "bg-[var(--color-danger)]/10 text-[var(--color-danger)]"
           }`}
         >
           <div className="flex items-center gap-2">
-            {notification.type === "success" ? (
-              <CheckCircle className="w-4 h-4 shrink-0" />
-            ) : (
-              <ShieldAlert className="w-4 h-4 shrink-0" />
-            )}
+            {notification.type === "success" && <CheckCircle className="h-4 w-4 shrink-0" />}
             <span>{notification.message}</span>
           </div>
           <button
             onClick={() => setNotification(null)}
-            className="text-xs uppercase hover:underline opacity-80"
+            className="text-xs transition-opacity hover:opacity-70"
           >
-            [DISMISS]
+            Dismiss
           </button>
         </div>
       )}
 
       {posts.length === 0 ? (
-        <div className="border border-dashed border-[#1f2937] bg-[#0c1018] p-12 text-center">
-          <p className="text-sm text-[#00ff66] font-bold">
-            [ MODERATION_BUFFER_CLEAR: ZERO_PENDING_DISPATCHES ]
-          </p>
-          <p className="text-xs text-[#8b949e] mt-2">
-            All submitted intelligence packets have been triaged by root. New submissions will appear here automatically.
+        <div className="py-12 text-center">
+          <p className="text-base font-medium text-[var(--text-main)]">Queue clear</p>
+          <p className="mt-1 text-sm text-[var(--text-dim)]">
+            No submissions waiting for review. New ones will appear here automatically.
           </p>
         </div>
       ) : (
-        <div className="border border-[#1f2638] overflow-x-auto bg-[#0c1018] hud-chamfer">
-          <table className="w-full text-left border-collapse text-xs">
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-[#1f2937] bg-[#111620] text-[#8b949e] uppercase tracking-wider">
-                <th className="p-3 w-16">Preview</th>
-                <th className="p-3">Headline & Source</th>
-                <th className="p-3">Category</th>
-                <th className="p-3">Submitter</th>
-                <th className="p-3">Timestamp</th>
-                <th className="p-3">Status</th>
-                <th className="p-3 text-right">Quick Actions</th>
+              <tr className="border-b border-[var(--border-subtle)] text-[var(--text-dim)]">
+                <th className="w-16 p-3 font-medium">Preview</th>
+                <th className="p-3 font-medium">Headline &amp; source</th>
+                <th className="p-3 font-medium">Category</th>
+                <th className="p-3 font-medium">Submitter</th>
+                <th className="p-3 font-medium">Submitted</th>
+                <th className="p-3 font-medium">Status</th>
+                <th className="p-3 text-right font-medium">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1f2937]">
+            <tbody className="divide-y divide-[var(--border-subtle)]">
               {posts.map((post) => {
                 const isItemLoading = loadingId === post.id;
                 const authorDisplay =
-                  post.author?.name || post.author?.email || "anon_op";
+                  post.author?.name || post.author?.email || "anonymous";
 
                 return (
-                  <tr
-                    key={post.id}
-                    className="hover:bg-[#131924] transition-colors"
-                  >
-                    {/* Media Preview */}
+                  <tr key={post.id} className="transition-colors hover:bg-[var(--bg-surface)]">
                     <td className="p-3 align-top">
-                      <div className="w-16 h-12">
+                      <div className="h-12 w-16 overflow-hidden rounded-lg">
                         <TerminalImage
                           src={post.imageUrl}
                           alt="thumbnail"
@@ -180,38 +169,32 @@ export default function ModerationTable({
                       </div>
                     </td>
 
-                    {/* Headline, Content & Source */}
-                    <td className="p-3 align-top max-w-md">
-                      <div className="font-bold text-[#e5e7eb] mb-1">
+                    <td className="max-w-md p-3 align-top">
+                      <div className="mb-1 font-medium text-[var(--text-main)]">
                         {post.title}
                       </div>
-                      <p className="text-[#8b949e] text-[11px] line-clamp-2 mb-2">
+                      <p className="mb-2 line-clamp-2 text-xs text-[var(--text-dim)]">
                         {post.content}
                       </p>
                       <SourceBadge url={post.sourceUrl} />
                     </td>
 
-                    {/* Category */}
                     <td className="p-3 align-top whitespace-nowrap">
                       <CategoryBadge category={post.category} />
                     </td>
 
-                    {/* Submitter */}
-                    <td className="p-3 align-top whitespace-nowrap text-[#9ca3af]">
+                    <td className="p-3 align-top whitespace-nowrap text-[var(--text-dim)]">
                       @{authorDisplay}
                     </td>
 
-                    {/* Timestamp */}
-                    <td className="p-3 align-top whitespace-nowrap text-[#6b7280]">
+                    <td className="p-3 align-top whitespace-nowrap text-[var(--text-dim)]">
                       {formatTerminalDate(post.createdAt)}
                     </td>
 
-                    {/* Status */}
                     <td className="p-3 align-top whitespace-nowrap">
                       <StatusBadge status={post.status} />
                     </td>
 
-                    {/* Actions */}
                     <td className="p-3 align-top text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
                         <Button
@@ -219,10 +202,10 @@ export default function ModerationTable({
                           size="sm"
                           onClick={() => handleAction(post.id, PostStatus.APPROVED)}
                           disabled={isItemLoading}
-                          title="Approve & Publish to Public Feed"
+                          title="Approve and publish"
                         >
-                          <Check className="w-3.5 h-3.5 text-[#00ff66]" />
-                          <span>APPROVE</span>
+                          <Check className="h-3.5 w-3.5" />
+                          <span>Approve</span>
                         </Button>
 
                         <Button
@@ -230,10 +213,10 @@ export default function ModerationTable({
                           size="sm"
                           onClick={() => setActiveEditingPost(post)}
                           disabled={isItemLoading}
-                          title="Edit Headline/Content"
+                          title="Edit headline or content"
                         >
-                          <Edit3 className="w-3.5 h-3.5 text-[#59c2ff]" />
-                          <span>EDIT</span>
+                          <Edit3 className="h-3.5 w-3.5" />
+                          <span>Edit</span>
                         </Button>
 
                         <Button
@@ -241,10 +224,10 @@ export default function ModerationTable({
                           size="sm"
                           onClick={() => handleAction(post.id, PostStatus.REJECTED)}
                           disabled={isItemLoading}
-                          title="Reject and drop packet"
+                          title="Reject this submission"
                         >
-                          <X className="w-3.5 h-3.5 text-[#ff5555]" />
-                          <span>REJECT</span>
+                          <X className="h-3.5 w-3.5" />
+                          <span>Reject</span>
                         </Button>
                       </div>
                     </td>
@@ -256,7 +239,6 @@ export default function ModerationTable({
         </div>
       )}
 
-      {/* Inline Edit Modal */}
       {activeEditingPost && (
         <EditPostModal
           post={activeEditingPost}
