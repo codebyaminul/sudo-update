@@ -50,11 +50,7 @@ export async function POST(
       where: { postId },
     });
 
-    try {
-      (revalidateTag as any)("posts", "max");
-    } catch {
-      (revalidateTag as any)("posts");
-    }
+    revalidateTag("posts", "max");
     revalidatePath("/");
 
     return NextResponse.json({

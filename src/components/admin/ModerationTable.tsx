@@ -9,7 +9,7 @@ import CategoryBadge from "@/components/ui/CategoryBadge";
 import TerminalImage from "@/components/ui/TerminalImage";
 import SourceBadge from "@/components/feed/SourceBadge";
 import EditPostModal from "@/components/admin/EditPostModal";
-import { formatTerminalDate } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import { Check, X, Edit3, CheckCircle } from "lucide-react";
 
 interface ModerationTableProps {
@@ -188,7 +188,7 @@ export default function ModerationTable({
                     </td>
 
                     <td className="p-3 align-top whitespace-nowrap text-[var(--text-dim)]">
-                      {formatTerminalDate(post.createdAt)}
+                      {formatDate(post.createdAt)}
                     </td>
 
                     <td className="p-3 align-top whitespace-nowrap">

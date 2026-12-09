@@ -2,12 +2,10 @@ import React from "react";
 import { cn } from "@/lib/utils";
 
 interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  promptPrefix?: string;
   error?: string;
 }
 
 export default function Textarea({
-  promptPrefix,
   error,
   className,
   ...props

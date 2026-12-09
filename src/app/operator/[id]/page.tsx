@@ -4,19 +4,16 @@ import Link from "next/link";
 import { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { PostStatus } from "@prisma/client";
-import { DEMO_POSTS } from "@/lib/mock-data";
+import { DEMO_POSTS, DEMO_ENABLED } from "@/lib/mock-data";
 import PostCard from "@/components/feed/PostCard";
-import { formatTerminalDate } from "@/lib/utils";
+import { formatDate, displayName } from "@/lib/utils";
 import { ArrowLeft } from "lucide-react";
 
 interface OperatorPageProps {
   params: Promise<{ id: string }>;
 }
 
-export async function generateMetadata({
-  params,
-}: OperatorPageProps): Promise<Metadata> {
-  const { id } = await params;
+export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `Profile // sudo update`,
     description: `Stories and activity from this contributor.`,
@@ -27,7 +24,8 @@ async function getOperatorDossier(id: string) {
   try {
     const operator = await prisma.user.findFirst({
       where: {
-        OR: [{ id }, { email: id }, { name: id }],
+        // Look up by id or public name only: looking up by email would reveal who has an account.
+        OR: [{ id }, { name: id }],
       },
       include: {
         posts: {
@@ -37,7 +35,6 @@ async function getOperatorDossier(id: string) {
               select: {
                 id: true,
                 name: true,
-                email: true,
                 image: true,
                 isAdmin: true,
               },
@@ -66,12 +63,14 @@ async function getOperatorDossier(id: string) {
           ...operator,
           totalBoosts,
         },
-        isDemo: false,
       };
     }
   } catch (err) {
     console.error("Error fetching operator dossier:", err);
   }
+
+  // Demo profile only in local development; production shows "not found".
+  if (!DEMO_ENABLED) return { operator: null };
 
   const matchingDemoPosts = DEMO_POSTS.filter(
     (p) => p.authorId === id || p.author?.name === id || id === "root" || id === "operator"
@@ -93,19 +92,18 @@ async function getOperatorDossier(id: string) {
         boosts: 32,
       },
     },
-    isDemo: true,
   };
 }
 
 export default async function OperatorDossierPage({ params }: OperatorPageProps) {
   const { id } = await params;
-  const { operator, isDemo } = await getOperatorDossier(id);
+  const { operator } = await getOperatorDossier(id);
 
   if (!operator) {
     notFound();
   }
 
-  const displayName = operator.name || operator.email?.split("@")[0] || "operator";
+  const profileName = displayName(operator, "contributor");
   const dispatchesCount = operator.posts.length;
   const totalBoosts = operator.totalBoosts;
   const commentsCount = operator._count.comments;
@@ -141,19 +139,19 @@ export default async function OperatorDossierPage({ params }: OperatorPageProps)
         <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-6 md:flex-row md:items-center">
           <div className="flex items-center gap-4">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[var(--accent-muted)] text-xl font-semibold text-[var(--text-main)]">
-              {displayName.slice(0, 2).toUpperCase()}
+              {profileName.slice(0, 2).toUpperCase()}
             </div>
             <div>
               <div className="mb-1 flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-main)]">
-                  @{displayName}
+                  @{profileName}
                 </h1>
                 <span className="rounded-full bg-[var(--accent-muted)] px-2.5 py-0.5 text-xs text-[var(--text-dim)]">
                   {roleLabel}
                 </span>
               </div>
               <div className="text-sm text-[var(--text-dim)]">
-                Joined {formatTerminalDate(operator.createdAt)}
+                Joined {formatDate(operator.createdAt)}
               </div>
             </div>
           </div>
@@ -171,7 +169,7 @@ export default async function OperatorDossierPage({ params }: OperatorPageProps)
 
       <div className="space-y-4">
         <h2 className="border-b border-[var(--border-subtle)] pb-3 text-base font-semibold text-[var(--text-main)]">
-          Stories by @{displayName}
+          Stories by @{profileName}
         </h2>
 
         {dispatchesCount === 0 ? (
@@ -181,7 +179,7 @@ export default async function OperatorDossierPage({ params }: OperatorPageProps)
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {operator.posts.map((post) => (
-              <PostCard key={post.id} post={post as any} />
+              <PostCard key={post.id} post={post} />
             ))}
           </div>
         )}

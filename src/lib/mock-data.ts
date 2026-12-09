@@ -1,6 +1,12 @@
 import { PostCategory, PostStatus } from "@prisma/client";
 import { PostWithAuthor } from "@/types";
 
+/**
+ * Demo posts are for local development without a database. Production must never show them:
+ * readers and search engines would take them for real news.
+ */
+export const DEMO_ENABLED = process.env.NODE_ENV !== "production";
+
 // Default values for the newsroom columns added to Post (human submissions).
 const NEWSROOM_DEFAULTS = {
   origin: "HUMAN" as const,

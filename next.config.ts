@@ -2,16 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**",
-      },
-      {
-        protocol: "http",
-        hostname: "**",
-      },
-    ],
+    // News images come from many publishers, so any host is allowed, but only over https.
+    remotePatterns: [{ protocol: "https", hostname: "**" }],
   },
   turbopack: {
     rules: {

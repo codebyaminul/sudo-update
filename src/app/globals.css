@@ -149,25 +149,6 @@ p { text-wrap: pretty; }
   outline-offset: 2px;
 }
 
-/* Legacy terminal utilities — kept as no-ops so older pages don't break.
-   The minimal design doesn't use chamfers, glow, or scanlines. */
-.hud-chamfer,
-.hud-chamfer-top {
-  clip-path: none;
-}
-
-.terminal-scanlines {
-  display: none;
-}
-
-.text-phosphor-glow {
-  text-shadow: none;
-}
-
-.box-terminal-glow {
-  box-shadow: none;
-}
-
 @keyframes blink-cursor {
   0%, 49% { opacity: 1; }
   50%, 100% { opacity: 0; }

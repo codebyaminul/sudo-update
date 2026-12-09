@@ -52,6 +52,11 @@ vercel.com → your project → **Settings → Environment Variables**. Set or r
 
 Keep your existing `NEXTAUTH_*`, `GITHUB_*`, `GOOGLE_*` and `ADMIN_EMAIL` values. Then **Deployments → ⋯ → Redeploy**.
 
+> **How admin sign-in works on the live site:** sign in with GitHub or Google using the email
+> address in `ADMIN_EMAIL`. That account becomes the admin. The quick "Admin / Contributor"
+> buttons only appear when you run the site on your own computer (`npm run dev`).
+> `NEXTAUTH_SECRET` must be set on Vercel, or sign-in will not work.
+
 ## Step 5: Merge and start
 
 1. Merge the branch `claude/jolly-euler-jnmbsq` into `main` (open a pull request on GitHub and tap **Merge**).

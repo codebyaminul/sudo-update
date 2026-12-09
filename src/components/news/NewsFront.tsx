@@ -6,6 +6,7 @@ import CategoryBadge from "@/components/ui/CategoryBadge";
 import TerminalImage from "@/components/ui/TerminalImage";
 import { isStoredArticle, type StoredArticle } from "@/lib/article";
 import { timeAgo } from "./time";
+import { extractHost } from "@/lib/utils";
 import { SECTIONS } from "@/lib/sections";
 import { DEMO_POSTS } from "@/lib/mock-data";
 import Blog, { type BlogPost } from "@/components/ui/blog-01";
@@ -138,19 +139,11 @@ function loadDemoFront(): { posts: FrontPost[]; wire: WireItem[] } {
     id: `wire-${p.id}`,
     title: p.title,
     url: p.sourceUrl,
-    sourceName: hostOf(p.sourceUrl),
+    sourceName: extractHost(p.sourceUrl),
     sourceCount: 1,
     at: p.updatedAt,
   }));
   return { posts, wire };
-}
-
-function hostOf(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return "source";
-  }
 }
 
 function keyPoints(p: FrontPost): StoredArticle["keyPoints"] {

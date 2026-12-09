@@ -7,15 +7,11 @@ export type TerminalTheme = "light" | "dark";
 interface ThemeContextType {
   theme: TerminalTheme;
   setTheme: (theme: TerminalTheme) => void;
-  scanlines: boolean;
-  toggleScanlines: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType>({
   theme: "light",
   setTheme: () => {},
-  scanlines: false,
-  toggleScanlines: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -25,6 +21,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const saved = localStorage.getItem("sudo_theme");
     // Migrate old terminal themes: anything that isn't "dark" becomes light.
     const initial: TerminalTheme = saved === "dark" ? "dark" : "light";
+    // Must run after hydration (localStorage is browser-only), so setState in an effect is intended.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setThemeState(initial);
     document.documentElement.setAttribute("data-theme", initial);
   }, []);
@@ -35,11 +33,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.setAttribute("data-theme", newTheme);
   };
 
-  // Scanlines are gone in the minimal design; kept as a no-op for compatibility.
-  const toggleScanlines = () => {};
-
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, scanlines: false, toggleScanlines }}>
+    <ThemeContext.Provider value={{ theme, setTheme }}>
       {children}
     </ThemeContext.Provider>
   );

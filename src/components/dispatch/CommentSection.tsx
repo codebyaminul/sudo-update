@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { Trash2, LogIn } from "lucide-react";
-import { formatTerminalDate } from "@/lib/utils";
+import { formatDate, displayName } from "@/lib/utils";
 import { CommentWithAuthor } from "@/types";
 
 interface CommentSectionProps {
@@ -147,7 +147,7 @@ export default function CommentSection({
         ) : (
           comments.map((comment) => {
             const authorName =
-              comment.author?.name || comment.author?.email || "anonymous";
+              displayName(comment.author);
             const isCurrentUser = session?.user?.id === comment.authorId;
             const canDelete = isCurrentUser || session?.user?.isAdmin;
 
@@ -168,7 +168,7 @@ export default function CommentSection({
                       </span>
                     )}
                     <span className="text-xs text-[var(--text-dim)]">
-                      {formatTerminalDate(comment.createdAt)}
+                      {formatDate(comment.createdAt)}
                     </span>
                   </div>
 

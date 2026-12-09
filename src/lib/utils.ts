@@ -5,6 +5,11 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/** Public name for a user. Never falls back to the email address, which must stay private. */
+export function displayName(user?: { name?: string | null } | null, fallback = "reader"): string {
+  return user?.name?.trim() || fallback;
+}
+
 export function extractHost(urlStr: string): string {
   try {
     const url = new URL(urlStr);
@@ -14,7 +19,7 @@ export function extractHost(urlStr: string): string {
   }
 }
 
-export function formatTerminalDate(date: Date | string): string {
+export function formatDate(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date;
   return d.toLocaleDateString("en-US", {
     month: "short",

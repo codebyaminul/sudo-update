@@ -7,6 +7,7 @@ import BoostButton from "@/components/feed/BoostButton";
 import { PostWithAuthor } from "@/types";
 import { MessageSquare } from "lucide-react";
 import { timeAgo } from "@/components/news/time";
+import { displayName } from "@/lib/utils";
 
 interface PostCardProps {
   post: PostWithAuthor;
@@ -15,7 +16,7 @@ interface PostCardProps {
 }
 
 export default function PostCard({ post, isFocused, cardId }: PostCardProps) {
-  const authorName = post.author?.name || post.author?.email || "anon";
+  const authorName = displayName(post.author);
   const excerpt = post.dek || post.content;
   const regions = post.regions ?? [];
 

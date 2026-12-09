@@ -12,6 +12,7 @@ import { SITE_URL, SITE_NAME } from "@/lib/site";
 import { sectionByCategory } from "@/lib/sections";
 import ReadingProgress from "./ReadingProgress";
 import ShareBar from "./ShareBar";
+import { displayName } from "@/lib/utils";
 
 function Cites({ cites }: { cites: number[] }) {
   if (!cites.length) return null;
@@ -145,7 +146,7 @@ export default function NewsArticleView({
               href={`/operator/${post.author?.id || post.authorId || "root"}`}
               className="font-medium text-[var(--text-main)] hover:underline"
             >
-              @{post.author?.name || post.author?.email || "anon"}
+              @{displayName(post.author)}
             </Link>
           </div>
           <div>

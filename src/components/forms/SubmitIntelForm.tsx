@@ -27,7 +27,7 @@ export default function SubmitIntelForm() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [successPayload, setSuccessPayload] = useState<any | null>(null);
+  const [successPayload, setSuccessPayload] = useState<{ id: string; title: string; category: string } | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
 
   const categoryOptions = (Object.keys(CATEGORY_LABELS) as PostCategory[]).map(

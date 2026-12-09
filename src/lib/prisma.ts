@@ -20,7 +20,6 @@ function databaseUrl(): string | undefined {
 }
 
 declare global {
-  // eslint-disable-next-line no-var
   var prismaGlobal: PrismaClient | undefined;
 }
 
