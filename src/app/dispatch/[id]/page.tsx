@@ -12,21 +12,20 @@ import SourceBadge from "@/components/feed/SourceBadge";
 import BoostButton from "@/components/feed/BoostButton";
 import CommentSection from "@/components/dispatch/CommentSection";
 import ShareCommandButton from "@/components/dispatch/ShareCommandButton";
-import { formatTerminalDate } from "@/lib/utils";
 import NewsArticleView from "@/components/news/NewsArticleView";
 import { isStoredArticle } from "@/lib/article";
 import { PostWithAuthor } from "@/types";
 import {
-  Terminal,
   ArrowLeft,
   Clock,
-  User,
   ShieldCheck,
   ExternalLink,
   Cpu,
-  Hash,
   FileText,
+  Globe2,
+  Mail,
 } from "lucide-react";
+import { timeAgo, utcStamp } from "@/components/news/time";
 
 interface DispatchPageProps {
   params: Promise<{ id: string }>;
@@ -226,9 +225,12 @@ export default async function DispatchDetailPage({ params }: DispatchPageProps) 
     .toString("hex")
     .slice(0, 16)}`;
 
+  const regions = post.regions ?? [];
+  const readingMinutes = Math.max(1, Math.round(wordCount / 200));
+
   return (
-    <article className="space-y-8 font-mono select-none">
-      <div className="flex items-center justify-between text-xs text-[var(--text-dim)]">
+    <article className="space-y-8">
+      <div className="flex items-center justify-between text-xs text-[var(--text-dim)] font-mono">
         <Link
           href="/"
           className="inline-flex items-center gap-2 hover:text-[var(--accent)] transition-colors py-1 px-2 border border-transparent hover:border-[var(--border-subtle)] bg-[var(--bg-surface)]"
@@ -241,135 +243,204 @@ export default async function DispatchDetailPage({ params }: DispatchPageProps) 
         </span>
       </div>
 
-      <div className="border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 sm:p-8 hud-chamfer-top space-y-4 relative overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2 flex-wrap">
-            <CategoryBadge category={post.category} />
-            <span className="text-[var(--text-dim)]">|</span>
-            <span className="flex items-center gap-1.5 text-[var(--accent)] font-bold">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              STATUS: ROOT_VERIFIED
+      {/* ---------- Header ---------- */}
+      <header className="measure space-y-4">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+          <CategoryBadge category={post.category} />
+          <span className="inline-flex items-center gap-1.5 px-1.5 py-0.5 border border-[var(--status-verified)]/40 text-[var(--status-verified)] tracking-widest">
+            <ShieldCheck className="w-3 h-3" />
+            ROOT_VERIFIED
+          </span>
+          <span className="px-1.5 py-0.5 border border-[var(--border-bright)] text-[var(--text-dim)] tracking-widest">
+            {post.sourceCount} SOURCE{post.sourceCount === 1 ? "" : "S"}
+          </span>
+          {post.confidence != null && (
+            <span
+              className={`px-1.5 py-0.5 border tracking-widest ${
+                post.confidence >= 85
+                  ? "text-[var(--status-verified)] border-[var(--status-verified)]/40"
+                  : post.confidence >= 65
+                    ? "text-[var(--status-developing)] border-[var(--status-developing)]/40"
+                    : "text-[var(--color-danger)] border-[var(--color-danger)]/40"
+              }`}
+            >
+              CONFIDENCE {post.confidence}%
             </span>
-            <span className="text-[var(--text-dim)]">|</span>
-            <span className="flex items-center gap-1 text-[var(--text-dim)]">
-              <Clock className="w-3.5 h-3.5 text-[var(--text-dim)]" />
-              {formatTerminalDate(post.createdAt)}
-            </span>
-          </div>
-
-          <Link
-            href={`/operator/${post.author?.id || post.authorId || "root"}`}
-            className="flex items-center gap-1.5 text-[var(--text-dim)] hover:text-[var(--accent)] transition-colors"
-            title={`Inspect @${authorName} dossier`}
-          >
-            <User className="w-3.5 h-3.5 text-[var(--accent)]" />
-            <span>TRANSMITTED BY:</span>
-            <span className="text-[var(--text-main)] font-bold hover:underline">
-              @{authorName}
-            </span>
-          </Link>
+          )}
         </div>
 
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[var(--text-main)] leading-tight tracking-tight">
+        <h1 className="reading !text-3xl sm:!text-4xl !leading-tight font-extrabold tracking-tight text-[var(--text-main)]">
           {post.title}
         </h1>
 
-        <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <BoostButton
-              postId={post.id}
-              initialCount={post._count?.boosts ?? 0}
-              initialHasBoosted={post.hasBoosted ?? false}
-            />
-            <a
-              href={post.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border border-[var(--border-bright)] bg-[var(--bg-surface)] text-[#00f0ff] hover:border-[#00f0ff] transition-all cursor-pointer shadow-[0_0_8px_rgba(0,240,255,0.15)]"
+        {post.dek && (
+          <p className="reading !text-lg sm:!text-xl text-[var(--text-dim)]">{post.dek}</p>
+        )}
+
+        <div className="font-mono text-[11px] text-[var(--text-dim)] space-y-1.5 pt-2 border-t border-[var(--border-subtle)]">
+          <div>
+            By{" "}
+            <Link
+              href={`/operator/${post.author?.id || post.authorId || "root"}`}
+              className="text-[var(--text-main)] hover:text-[var(--accent)] hover:underline"
+              title={`Inspect @${authorName} dossier`}
             >
-              <ExternalLink className="w-3.5 h-3.5" />
-              <span>[ ACCESS RAW SOURCE ↗ ]</span>
-            </a>
+              @{authorName}
+            </Link>{" "}
+            · {readingMinutes} min read · {wordCount} words
           </div>
-
-          <div className="flex items-center gap-2">
-            <ShareCommandButton postId={post.id} />
-            <SourceBadge url={post.sourceUrl} />
+          <div className="flex flex-wrap gap-x-3 gap-y-1">
+            <span className="inline-flex items-center gap-1">
+              <Clock className="w-3 h-3" /> Published {utcStamp(post.createdAt)}
+            </span>
+            <span>({timeAgo(post.createdAt)})</span>
+            {post.updatedAt.getTime() - post.createdAt.getTime() > 60_000 && (
+              <span>Updated {timeAgo(post.updatedAt)}</span>
+            )}
           </div>
+          {regions.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Globe2 className="w-3 h-3" />
+              {regions.map((r) => (
+                <span key={r} className="px-1.5 border border-[var(--border-bright)] text-[var(--text-main)]">
+                  {r}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
-      </div>
 
-      {post.imageUrl && (
-        <div className="border border-[var(--border-subtle)] bg-[var(--bg-card)] overflow-hidden hud-chamfer">
-          <TerminalImage
-            src={post.imageUrl}
-            alt={post.title}
-            aspectRatio="wide"
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <BoostButton
+            postId={post.id}
+            initialCount={post._count?.boosts ?? 0}
+            initialHasBoosted={post.hasBoosted ?? false}
           />
+          <a
+            href={post.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono border border-[var(--border-bright)] bg-[var(--bg-surface)] text-[var(--color-info)] hover:border-[var(--color-info)] transition-colors cursor-pointer"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>[ ACCESS RAW SOURCE ↗ ]</span>
+          </a>
+          <ShareCommandButton postId={post.id} />
+          <SourceBadge url={post.sourceUrl} />
         </div>
+      </header>
+
+      {/* ---------- Hero image ---------- */}
+      {post.imageUrl && (
+        <figure className="measure border border-[var(--border-subtle)] bg-[var(--bg-card)] overflow-hidden">
+          <TerminalImage src={post.imageUrl} alt={post.title} aspectRatio="wide" />
+        </figure>
       )}
 
-      <div className="border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 sm:p-8 hud-chamfer space-y-6">
-        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3 text-xs text-[var(--text-dim)]">
-          <div className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-[var(--accent)]" />
-            <span className="font-bold text-[var(--text-main)]">
-              // DEBRIEF_PAYLOAD_CONTENT
-            </span>
-          </div>
-          <div className="flex items-center gap-3 text-[11px] text-[var(--text-dim)]">
-            <span>{wordCount} WORDS</span>
-            <span className="text-[var(--text-dim)]">|</span>
-            <span>{post.content.length} CHARS</span>
-          </div>
-        </div>
+      {/* ---------- Body ---------- */}
+      <div className="reading measure whitespace-pre-line">{post.content}</div>
 
-        <div className="text-sm sm:text-base text-[var(--text-main)] leading-relaxed whitespace-pre-line space-y-4">
-          {post.content}
+      {/* ---------- Transparency / hash ---------- */}
+      <section className="measure border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 font-mono text-[11px] text-[var(--text-dim)] space-y-2">
+        <div className="flex items-center gap-2 text-[var(--text-main)]">
+          <FileText className="w-3.5 h-3.5 text-[var(--accent)]" />
+          ABOUT THIS DISPATCH
         </div>
-
-        <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[var(--text-dim)]">
-          <div className="flex items-center gap-2">
+        <p>
+          Community-submitted intelligence, verified by a root operator before publishing.
+          Spotted an error? Leave a note in the comments below and an editor will review it.
+        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[10px]">
+          <span className="inline-flex items-center gap-1.5">
             <Cpu className="w-3 h-3 text-[var(--accent)]" />
-            <span>HASH: {simulatedHash}</span>
-          </div>
-          <div>ROOT_CLEARANCE_CHECK: SIGNATURE_VALID // ED25519</div>
+            HASH: {simulatedHash}
+          </span>
+          <span>ROOT_CLEARANCE_CHECK: SIGNATURE_VALID // ED25519</span>
         </div>
-      </div>
+      </section>
 
+      {/* ---------- Sources ---------- */}
+      <section className="measure" aria-label="Sources">
+        <h2 className="font-mono text-xs tracking-widest text-[var(--accent)] mb-3">SOURCES</h2>
+        <ol className="space-y-2">
+          <li className="flex gap-3 text-sm">
+            <span className="font-mono text-[var(--accent)] shrink-0">[1]</span>
+            <div className="min-w-0">
+              <a
+                href={post.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="reading !text-sm text-[var(--text-main)] hover:text-[var(--accent)] inline-flex items-start gap-1"
+              >
+                {post.sourceUrl}
+                <ExternalLink className="w-3 h-3 mt-1 shrink-0" />
+              </a>
+              <div className="font-mono text-[11px] text-[var(--text-dim)]">
+                Primary source · {timeAgo(post.createdAt)}
+              </div>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      {/* ---------- Related ---------- */}
       {related.length > 0 && (
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 text-xs text-[var(--text-dim)] border-b border-[var(--border-subtle)] pb-2">
-            <Terminal className="w-3.5 h-3.5 text-[var(--accent)]" />
-            <span>
-              // CORRELATED_INTELLIGENCE [CATEGORY: {post.category}]
-            </span>
-          </div>
+        <section className="space-y-3">
+          <h2 className="font-mono text-xs tracking-widest text-[var(--text-dim)]">
+            MORE ON THIS TOPIC
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {related.map((rel) => (
               <Link
                 key={rel.id}
                 href={`/dispatch/${rel.id}`}
-                className="p-4 border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--accent)] transition-all hud-chamfer flex flex-col justify-between group"
+                className="p-4 border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--accent)] transition-colors flex flex-col justify-between group"
               >
                 <div>
-                  <div className="flex items-center justify-between text-[10px] text-[var(--text-dim)] mb-2">
+                  <div className="flex items-center justify-between text-[10px] text-[var(--text-dim)] mb-2 font-mono">
                     <CategoryBadge category={rel.category} />
-                    <span>{formatTerminalDate(rel.createdAt)}</span>
+                    <span>{timeAgo(rel.createdAt)}</span>
                   </div>
-                  <h4 className="text-xs font-bold text-[var(--text-main)] group-hover:text-[var(--accent)] transition-colors line-clamp-2 leading-snug mb-2">
+                  <h3 className="reading !text-base !leading-snug font-semibold group-hover:text-[var(--accent)] line-clamp-2">
                     {rel.title}
-                  </h4>
+                  </h3>
                 </div>
-                <div className="pt-2 border-t border-[var(--border-subtle)] text-[10px] text-[var(--text-dim)] flex items-center justify-between">
+                <div className="pt-2 mt-2 border-t border-[var(--border-subtle)] text-[10px] text-[var(--text-dim)] font-mono flex items-center justify-between">
                   <span>[ ▲ {rel._count?.boosts ?? 0} SIGNAL ]</span>
                   <span className="text-[var(--accent)]">&gt; INSPECT</span>
                 </div>
               </Link>
             ))}
           </div>
-        </div>
+        </section>
       )}
+
+      {/* ---------- Newsletter ---------- */}
+      <section className="measure border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 space-y-3">
+        <div className="flex items-center gap-2">
+          <Mail className="w-4 h-4 text-[var(--accent)]" />
+          <h2 className="font-mono text-xs tracking-widest text-[var(--text-main)]">
+            GET THE DAILY BRIEFING
+          </h2>
+        </div>
+        <p className="reading !text-base text-[var(--text-dim)]">
+          The day&apos;s most important stories, each with sources and citations, delivered every morning.
+        </p>
+        <form className="flex gap-2" onSubmit={(e) => e.preventDefault()}>
+          <input
+            type="email"
+            placeholder="you@example.com"
+            className="flex-1 bg-[var(--bg-primary)] border border-[var(--border-subtle)] px-3 py-2 text-sm font-mono text-[var(--text-main)] placeholder-[var(--text-dim)] outline-none focus:border-[var(--accent)]"
+            aria-label="Email address"
+          />
+          <button
+            type="submit"
+            className="px-4 py-2 text-xs font-mono border border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)] hover:brightness-125 transition-all cursor-pointer"
+          >
+            [SUBSCRIBE]
+          </button>
+        </form>
+      </section>
 
       <CommentSection
         postId={post.id}

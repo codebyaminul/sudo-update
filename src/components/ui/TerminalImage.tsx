@@ -65,7 +65,7 @@ export default function TerminalImage({
         onLoad={() => setIsLoading(false)}
         className="object-cover transition-opacity duration-300 filter group-hover:brightness-105"
       />
-      <div className="absolute top-1 left-1 px-1.5 py-0.5 bg-black/80 border border-[var(--border-subtle)] text-[9px] font-mono text-[var(--accent)]/80 backdrop-blur-xs pointer-events-none">
+      <div className="absolute top-1 left-1 px-1.5 py-0.5 bg-black/80 border border-[var(--border-subtle)] text-[9px] font-mono text-white/80 backdrop-blur-xs pointer-events-none">
         RAW_PAYLOAD
       </div>
     </div>

@@ -61,7 +61,7 @@ export default function TerminalSearch() {
 
   return (
     <div className="w-full font-mono">
-      <div className="flex items-center w-full bg-[var(--bg-card)] border border-[var(--border-subtle)] px-3 py-2 transition-all focus-within:border-[var(--accent)] focus-within:shadow-[0_0_12px_rgba(0,255,102,0.2)]">
+      <div className="flex items-center w-full bg-[var(--bg-card)] border border-[var(--border-subtle)] px-3 py-2 transition-all focus-within:border-[var(--accent)]">
         <div className="flex items-center gap-1.5 text-[var(--accent)]/80 text-xs mr-2 select-none shrink-0 font-bold">
           <Terminal className="w-3.5 h-3.5 text-[var(--accent)]" />
           <span className="hidden sm:inline">grep -i</span>

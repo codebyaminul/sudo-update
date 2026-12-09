@@ -41,7 +41,7 @@ export default function CategoryFilter() {
           onClick={() => handleCategorySelect(null)}
           className={`px-2.5 py-1 text-xs font-mono border transition-all select-none cursor-pointer ${
             !currentCategory
-              ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)] shadow-[0_0_8px_rgba(0,255,102,0.25)]"
+              ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)]"
               : "border-[var(--border-subtle)] text-[var(--text-dim)] hover:text-[var(--accent)] hover:border-[var(--border-bright)]"
           }`}
         >
@@ -56,7 +56,7 @@ export default function CategoryFilter() {
               onClick={() => handleCategorySelect(cat)}
               className={`px-2.5 py-1 text-xs font-mono border transition-all whitespace-nowrap select-none cursor-pointer ${
                 isSelected
-                  ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)] shadow-[0_0_8px_rgba(0,255,102,0.25)]"
+                  ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)]"
                   : "border-[var(--border-subtle)] text-[var(--text-dim)] hover:text-[var(--accent)] hover:border-[var(--border-bright)]"
               }`}
             >
@@ -75,8 +75,8 @@ export default function CategoryFilter() {
           onClick={() => handleSortSelect("latest")}
           className={`px-2.5 py-1 text-xs font-mono border transition-all flex items-center gap-1 cursor-pointer ${
             currentSort === "latest"
-              ? "border-[#59c2ff] text-[#59c2ff] bg-[#59c2ff]/10"
-              : "border-[var(--border-subtle)] text-[var(--text-dim)] hover:text-[#59c2ff]"
+              ? "border-[var(--color-info)] text-[var(--color-info)] bg-[var(--color-info)]/10"
+              : "border-[var(--border-subtle)] text-[var(--text-dim)] hover:text-[var(--color-info)]"
           }`}
         >
           <Clock className="w-3 h-3" />
@@ -87,7 +87,7 @@ export default function CategoryFilter() {
           onClick={() => handleSortSelect("top")}
           className={`px-2.5 py-1 text-xs font-mono border transition-all flex items-center gap-1 cursor-pointer ${
             currentSort === "top"
-              ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)] shadow-[0_0_8px_rgba(0,255,102,0.25)]"
+              ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)]"
               : "border-[var(--border-subtle)] text-[var(--text-dim)] hover:text-[var(--accent)]"
           }`}
         >

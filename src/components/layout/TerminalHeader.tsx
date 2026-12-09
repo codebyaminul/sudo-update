@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSession, signIn, signOut } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import {
   Terminal,
   Shield,
@@ -15,22 +15,13 @@ import {
   Palette,
   Volume2,
   VolumeX,
-  Menu,
   Search,
   Sun,
   Moon,
 } from "lucide-react";
 import { useTheme, TerminalTheme } from "@/components/layout/ThemeContext";
 import { soundEngine } from "@/lib/sound";
-
-const CATEGORY_LINKS = [
-  { href: "/", label: "World" },
-  { href: "/section/ai", label: "AI" },
-  { href: "/section/tech", label: "Tech" },
-  { href: "/section/science", label: "Science" },
-  { href: "/section/business", label: "Business" },
-  { href: "/section/climate", label: "Climate" },
-];
+import { SECTIONS } from "@/lib/sections";
 
 export default function TerminalHeader() {
   const pathname = usePathname();
@@ -70,6 +61,14 @@ export default function TerminalHeader() {
     { id: "paper", label: "PAPER", dotColor: "#1a1a1a" },
   ];
 
+  const categoryLinks = [
+    { href: "/", label: "World" },
+    ...SECTIONS.filter((s) => s.slug !== "world").map((s) => ({
+      href: `/section/${s.slug}`,
+      label: s.label,
+    })),
+  ];
+
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md font-mono select-none transition-colors duration-300">
       <div className="grid-container">
@@ -80,12 +79,12 @@ export default function TerminalHeader() {
               href="/"
               className="flex items-center gap-2.5 text-[var(--accent)] font-bold tracking-wider hover:opacity-90 transition-opacity"
             >
-              <div className="w-8 h-8 border border-[var(--accent)] bg-[var(--accent-muted)] flex items-center justify-center hud-chamfer-top">
+              <div className="w-8 h-8 border border-[var(--accent)] bg-[var(--accent-muted)] flex items-center justify-center">
                 <Terminal className="w-4 h-4 text-[var(--accent)]" />
               </div>
               <div className="flex flex-col">
-                <span className="text-base font-extrabold tracking-tight text-phosphor-glow">
-                  sudo update
+                <span className="text-base font-extrabold tracking-tight">
+                  sudo update<span className="animate-blink">_</span>
                 </span>
                 <span className="text-[9px] text-[var(--text-dim)] tracking-widest font-normal uppercase">
                   COMMUNITY_INTEL_NET
@@ -94,12 +93,13 @@ export default function TerminalHeader() {
             </Link>
           </div>
 
-          {/* Category Navigation */}
+          {/* Category Navigation (desktop) */}
           <nav className="hidden lg:flex items-center gap-1" aria-label="Main Navigation">
-            {CATEGORY_LINKS.map((link) => {
+            {categoryLinks.map((link) => {
               const isActive =
-                pathname === link.href ||
-                pathname.startsWith(link.href + "/");
+                link.href === "/"
+                  ? pathname === "/"
+                  : pathname.startsWith(link.href);
               return (
                 <Link
                   key={link.href}
@@ -110,7 +110,7 @@ export default function TerminalHeader() {
                       : "border-transparent text-[var(--text-dim)] hover:text-[var(--accent)] hover:border-[var(--border-bright)]"
                   }`}
                 >
-                  [{link.label}]
+                  {link.label}
                 </Link>
               );
             })}
@@ -147,7 +147,7 @@ export default function TerminalHeader() {
                   aria-label={`Switch to ${t.label} theme`}
                   className={`w-5 h-5 flex items-center justify-center transition-all cursor-pointer ${
                     theme === t.id
-                      ? "bg-black/60 shadow-[0_0_8px_rgba(255,255,255,0.2)] border border-[var(--accent)]"
+                      ? "bg-black/60 border border-[var(--accent)]"
                       : "opacity-40 hover:opacity-80"
                   }`}
                   title={`${t.label} Phosphor CRT`}
@@ -159,6 +159,19 @@ export default function TerminalHeader() {
                 </button>
               ))}
             </div>
+
+            {/* Paper light/dark quick toggle */}
+            <button
+              onClick={() => {
+                soundEngine.playThemeSwitch();
+                setTheme(isPaper ? "matrix" : "paper");
+              }}
+              aria-label={isPaper ? "Switch to Terminal Dark" : "Switch to Paper Light"}
+              className="hidden sm:flex w-7 h-7 items-center justify-center border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-dim)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-colors cursor-pointer"
+              title={isPaper ? "Terminal Dark" : "Paper Light"}
+            >
+              {isPaper ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+            </button>
 
             {/* Auth Controls */}
             {status === "loading" ? (
@@ -191,12 +204,65 @@ export default function TerminalHeader() {
             ) : (
               <Link
                 href="/auth/signin"
-                className="px-3 py-1.5 text-xs border border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)] hover:brightness-125 transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_10px_rgba(0,255,102,0.15)]"
+                className="px-3 py-1.5 text-xs border border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)] hover:brightness-125 transition-all flex items-center gap-1.5 cursor-pointer"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>[CONNECT]</span>
               </Link>
             )}
+          </div>
+        </div>
+
+        {/* Secondary utility row: nav links, clock, toggles */}
+        <div className="hidden md:flex items-center justify-between border-t border-[var(--border-subtle)] py-1.5 text-[11px]">
+          <nav className="flex items-center gap-1" aria-label="Utility">
+            {navLinks.map((link) => {
+              const Icon = link.icon;
+              const isActive = pathname === link.href;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`inline-flex items-center gap-1 px-2 py-1 border transition-colors ${
+                    isActive
+                      ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-muted)]"
+                      : "border-transparent text-[var(--text-dim)] hover:text-[var(--accent)] hover:border-[var(--border-bright)]"
+                  }`}
+                >
+                  <Icon className="w-3 h-3" />
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-3 text-[var(--text-dim)]">
+            <span className="hidden lg:inline tabular-nums" aria-label="UTC time">
+              {timecode || "--:--:--Z"}
+            </span>
+            <button
+              onClick={() => {
+                soundEngine.toggle();
+                setSfxEnabled(soundEngine.isEnabled());
+              }}
+              className="inline-flex items-center gap-1 hover:text-[var(--accent)] transition-colors cursor-pointer"
+              title="Toggle sound effects"
+              aria-label="Toggle sound effects"
+            >
+              {sfxEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+              <span className="hidden lg:inline">SFX</span>
+            </button>
+            <button
+              onClick={toggleScanlines}
+              className="inline-flex items-center gap-1 hover:text-[var(--accent)] transition-colors cursor-pointer"
+              title="Toggle CRT scanlines"
+              aria-label="Toggle CRT scanlines"
+            >
+              <Palette className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">
+                SCANLINES {scanlines ? "ON" : "OFF"}
+              </span>
+            </button>
           </div>
         </div>
       </div>

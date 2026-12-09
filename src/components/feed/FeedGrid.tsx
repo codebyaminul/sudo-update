@@ -95,11 +95,11 @@ export default function FeedGrid({ posts }: FeedGridProps) {
 
   if (posts.length === 0) {
     return (
-      <div className="w-full my-8 p-12 border border-dashed border-[var(--border-subtle)] bg-[var(--bg-card)] flex flex-col items-center justify-center text-center hud-chamfer font-mono">
-        <div className="w-12 h-12 border border-[var(--accent)] bg-[var(--accent-muted)] flex items-center justify-center mb-3 hud-chamfer-top">
+      <div className="w-full my-8 p-12 border border-dashed border-[var(--border-subtle)] bg-[var(--bg-card)] flex flex-col items-center justify-center text-center font-mono">
+        <div className="w-12 h-12 border border-[var(--accent)] bg-[var(--accent-muted)] flex items-center justify-center mb-3">
           <Terminal className="w-6 h-6 text-[var(--accent)]" />
         </div>
-        <h3 className="text-sm text-[var(--accent)] font-bold tracking-wider mb-1 text-phosphor-glow">
+        <h3 className="text-sm text-[var(--accent)] font-bold tracking-wider mb-1">
           [ SYSTEM_BUFFER_EMPTY ]
         </h3>
         <p className="text-xs text-[var(--text-dim)] max-w-md mb-4 leading-relaxed">
@@ -108,7 +108,7 @@ export default function FeedGrid({ posts }: FeedGridProps) {
         </p>
         <Link
           href="/submit"
-          className="text-xs border border-[var(--accent)] bg-[var(--accent-muted)] px-4 py-2 text-[var(--accent)] hover:brightness-125 transition-all inline-flex items-center gap-1.5 shadow-[0_0_10px_rgba(0,255,102,0.15)] cursor-pointer"
+          className="text-xs border border-[var(--accent)] bg-[var(--accent-muted)] px-4 py-2 text-[var(--accent)] hover:brightness-125 transition-all inline-flex items-center gap-1.5 cursor-pointer"
         >
           <PlusCircle className="w-3.5 h-3.5" />
           <span>&gt; TRANSMIT INTEL PACKET</span>
@@ -121,7 +121,7 @@ export default function FeedGrid({ posts }: FeedGridProps) {
     <div className="space-y-4">
       {/* Dynamic Vim Status Pill when engaged */}
       {focusedIndex !== null && (
-        <div className="sticky top-20 z-30 flex items-center justify-between p-2.5 bg-[var(--bg-surface)]/95 border border-[var(--accent)] text-xs font-mono text-[var(--accent)] backdrop-blur-md shadow-lg hud-chamfer">
+        <div className="sticky top-20 z-30 flex items-center justify-between p-2.5 bg-[var(--bg-surface)]/95 border border-[var(--accent)] text-xs font-mono text-[var(--accent)] backdrop-blur-md shadow-lg">
           <div className="flex items-center gap-2">
             <Keyboard className="w-4 h-4 animate-pulse text-[var(--accent)]" />
             <span>

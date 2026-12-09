@@ -29,6 +29,20 @@
   --status-developing: #ffb454;
   --status-unconfirmed: #ff5555;
   --status-verified: #00ff66;
+
+  /* Per-category accent colors (dark theme) */
+  --cat-tech: #00f0ff;
+  --cat-ai: #00ff66;
+  --cat-esports: #ff007f;
+  --cat-cinema: #ffb454;
+  --cat-sports: #bd93f9;
+  --cat-global: #f1fa8c;
+  --cat-science: #8be9fd;
+  --cat-business: #ffd479;
+  --cat-climate: #50fa7b;
+  --cat-health: #ff79c6;
+  --cat-cyber: #ff5555;
+  --cat-markets: #7ee787;
 }
 
 [data-theme="amber"] {
@@ -52,7 +66,8 @@
   --text-code: #ff007f;
 }
 
-/* §8 Paper Light theme — off-white paper for comfortable reading */
+/* §8 Paper Light theme — off-white paper for comfortable reading.
+   Accent is darkened so green text stays readable on white (WCAG AA). */
 [data-theme="paper"] {
   --bg-primary: #fafafa;
   --bg-surface: #f2f2f2;
@@ -60,12 +75,35 @@
   --border-subtle: #d4d4d4;
   --border-bright: #a8a8a8;
   --text-main: #1a1a1a;
-  --text-dim: #666666;
-  --text-code: #00ff66;
+  --text-dim: #5c5c5c;
+  --text-code: #007a33;
 
-  /* Paper theme keeps accent colors but dims them slightly for readability */
-  --accent-muted: rgba(0, 255, 102, 0.12);
+  --accent: #007a33;
+  --accent-muted: rgba(0, 122, 51, 0.1);
   --accent-glow: none;
+
+  --color-success: #007a33;
+  --color-warning: #9a5b00;
+  --color-danger: #c81e1e;
+  --color-info: #0369a1;
+
+  --status-developing: #9a5b00;
+  --status-unconfirmed: #c81e1e;
+  --status-verified: #007a33;
+
+  /* Per-category accents darkened for light backgrounds */
+  --cat-tech: #0369a1;
+  --cat-ai: #007a33;
+  --cat-esports: #be185d;
+  --cat-cinema: #9a5b00;
+  --cat-sports: #6d28d9;
+  --cat-global: #854d0e;
+  --cat-science: #0369a1;
+  --cat-business: #92400e;
+  --cat-climate: #15803d;
+  --cat-health: #be185d;
+  --cat-cyber: #c81e1e;
+  --cat-markets: #15803d;
 }
 
 body {
@@ -182,16 +220,12 @@ body {
    Terminal look for the chrome, a calm readable face for long text. */
 .reading {
   font-family: var(--font-reading);
-  color: #e6edf3;
+  color: var(--text-main);
   font-size: 1.1875rem; /* 19px */
   line-height: 1.65;
   letter-spacing: 0;
   text-shadow: none;
   user-select: text;
-}
-
-[data-theme="paper"] .reading {
-  color: #1a1a1a;
 }
 
 .reading p + p { margin-top: 1.1em; }
@@ -200,18 +234,16 @@ body {
   font-weight: 700;
   margin: 1.8em 0 0.6em;
   line-height: 1.3;
-  color: #ffffff;
+  color: var(--text-main);
   font-family: var(--font-chrome);
 }
-[data-theme="paper"] .reading h2 { color: #1a1a1a; }
 .reading blockquote {
   border-left: 3px solid var(--accent);
   padding: 0.25em 0 0.25em 1em;
   margin: 1.4em 0;
   font-size: 1.2rem;
-  color: #f0f6fc;
+  color: var(--text-main);
 }
-[data-theme="paper"] .reading blockquote { color: #333333; }
 .reading .cite {
   font-family: var(--font-chrome);
   font-size: 0.7em;
@@ -234,6 +266,11 @@ body {
   width: 100%;
   padding-left: 1rem;
   padding-right: 1rem;
+}
+
+/* §8 Mobile bottom navigation clearance */
+@media (max-width: 767px) {
+  body { padding-bottom: 4rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

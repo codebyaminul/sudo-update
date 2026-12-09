@@ -44,6 +44,8 @@ const DEFAULT_ITEMS: TickerItem[] = [
 
 function statusStyle(status: TickerItem["status"]) {
   switch (status) {
+    case "BREAKING":
+      return "text-[var(--color-danger)] border-[var(--color-danger)]/60 bg-[var(--color-danger)]/10 animate-pulse";
     case "DEVELOPING":
       return "text-[var(--status-developing)] border-[var(--status-developing)]/40 bg-[var(--status-developing)]/10 animate-pulse";
     case "UNCONFIRMED":
@@ -65,7 +67,7 @@ export default function BroadcastTicker({ items = DEFAULT_ITEMS }: BroadcastTick
         {/* Static Prefix Tag */}
         <div className="flex items-center gap-2 px-3 py-1.5 bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] text-[var(--accent)] shrink-0 z-10 shadow-md">
           <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-ping" />
-          <span className="font-extrabold tracking-wider text-[11px] text-phosphor-glow hidden sm:inline">
+          <span className="font-extrabold tracking-wider text-[11px] hidden sm:inline">
             NETWORK_BROADCAST
           </span>
           <span className="font-extrabold tracking-wider text-[11px] sm:hidden">

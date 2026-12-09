@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck, AlertTriangle, Globe2, Clock, Sparkles, ExternalLink, History, HelpCircle, ArrowRight, Mail } from "lucide-react";
+import { ArrowLeft, ShieldCheck, AlertTriangle, Globe2, Clock, Sparkles, ExternalLink, History, HelpCircle, ArrowRight, Mail, User } from "lucide-react";
 import CategoryBadge from "@/components/ui/CategoryBadge";
 import BoostButton from "@/components/feed/BoostButton";
 import ShareCommandButton from "@/components/dispatch/ShareCommandButton";
@@ -112,7 +112,7 @@ export default function NewsArticleView({
             </span>
           )}
           {article.tier === "BRIEF" && (
-            <span className="px-1.5 py-0.5 border border-[#59c2ff]/40 text-[#59c2ff] tracking-widest">BRIEF</span>
+            <span className="px-1.5 py-0.5 border border-[var(--cat-science)]/40 text-[var(--cat-science)] tracking-widest">BRIEF</span>
           )}
         </div>
 
@@ -131,9 +131,20 @@ export default function NewsArticleView({
             <span className="inline-flex items-center gap-1">
               <Clock className="w-3 h-3" /> Published {utcStamp(post.createdAt)}
             </span>
+            <span>({timeAgo(post.createdAt)})</span>
             {post.updatedAt.getTime() - post.createdAt.getTime() > 60_000 && (
               <span>Updated {timeAgo(post.updatedAt)}</span>
             )}
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <User className="w-3 h-3" />
+            <span>Transmitted by</span>
+            <Link
+              href={`/operator/${post.author?.id || post.authorId || "root"}`}
+              className="text-[var(--text-main)] hover:text-[var(--accent)] hover:underline"
+            >
+              @{post.author?.name || post.author?.email || "anon_op"}
+            </Link>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Globe2 className="w-3 h-3" />
@@ -202,7 +213,7 @@ export default function NewsArticleView({
           <div className="grid gap-3 sm:grid-cols-2">
             {article.perspectives.map((p, i) => (
               <div key={i} className="border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4">
-                <div className="font-mono text-[11px] text-[#59c2ff] mb-1">{p.region.toUpperCase()}</div>
+                <div className="font-mono text-[11px] text-[var(--cat-science)] mb-1">{p.region.toUpperCase()}</div>
                 <p className="reading !text-base">
                   {p.framing}
                   <Cites cites={p.cites} />
@@ -230,7 +241,7 @@ export default function NewsArticleView({
           )}
           {article.whatNext && (
             <div className="border border-[var(--border-subtle)] p-4">
-              <h2 className="font-mono text-xs tracking-widest text-[#59c2ff] mb-2 flex items-center gap-2">
+              <h2 className="font-mono text-xs tracking-widest text-[var(--cat-science)] mb-2 flex items-center gap-2">
                 <ArrowRight className="w-4 h-4" /> WHAT HAPPENS NEXT
               </h2>
               <p className="reading !text-base">{article.whatNext}</p>

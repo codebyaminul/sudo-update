@@ -17,7 +17,7 @@ export default function SectionNav() {
       aria-label="Sections"
       className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] font-mono"
     >
-      <ul className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none]">
+      <ul className="grid-container flex gap-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none]">
         {items.map((it) => {
           const active =
             it.href === "/" ? pathname === "/" : pathname?.startsWith(it.href);

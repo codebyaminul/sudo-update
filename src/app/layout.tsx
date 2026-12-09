@@ -4,6 +4,7 @@ import "./globals.css";
 import TerminalHeader from "@/components/layout/TerminalHeader";
 import LiveTicker from "@/components/layout/LiveTicker";
 import SectionNav from "@/components/layout/SectionNav";
+import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import TerminalFooter from "@/components/layout/TerminalFooter";
 import SessionProvider from "@/components/auth/SessionProvider";
 import { ThemeProvider } from "@/components/layout/ThemeContext";
@@ -45,6 +46,7 @@ export default function RootLayout({
                 {children}
               </main>
               <TerminalFooter />
+              <MobileBottomNav />
             </div>
           </ThemeProvider>
         </SessionProvider>
