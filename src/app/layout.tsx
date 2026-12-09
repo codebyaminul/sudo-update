@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import TerminalHeader from "@/components/layout/TerminalHeader";
 import SectionNav from "@/components/layout/SectionNav";
+import LiveTicker from "@/components/layout/LiveTicker";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import TerminalFooter from "@/components/layout/TerminalFooter";
 import SessionProvider from "@/components/auth/SessionProvider";
@@ -40,6 +41,7 @@ export default function RootLayout({
             <div className="flex min-h-screen flex-col">
               <TerminalHeader />
               <SectionNav />
+              <LiveTicker />
               <main className="grid-container flex-1 py-8">{children}</main>
               <TerminalFooter />
               <MobileBottomNav />

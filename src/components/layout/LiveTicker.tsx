@@ -3,7 +3,7 @@ import prisma from "@/lib/prisma";
 import BroadcastTicker from "./BroadcastTicker";
 
 // Server wrapper: feeds the ticker with the latest published stories.
-// Falls back to the ticker's built-in demo items if the database is unavailable.
+// Renders nothing until there are real stories: never show made-up headlines.
 export default async function LiveTicker() {
   try {
     const posts = await prisma.post.findMany({
@@ -16,7 +16,7 @@ export default async function LiveTicker() {
       return <BroadcastTicker items={posts.map((p) => ({ id: p.id, title: p.title, category: p.category }))} />;
     }
   } catch {
-    // ignore: demo items below
+    // database unavailable: hide the ticker
   }
-  return <BroadcastTicker />;
+  return null;
 }

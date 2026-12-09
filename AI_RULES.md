@@ -32,4 +32,5 @@
 - Put shared components in `src/components/`, page-specific components near their route
 - Use Server Components by default; add `'use client'` only for event handlers, state, or browser APIs
 - All environment variables must be validated at startup; never hardcode secrets
-- Follow the existing terminal/news aesthetic: dark theme, monospace accents, high contrast
+- Follow the minimal editorial design: light theme by default (dark optional), readable sans-serif type, theme colors via the CSS variables in `globals.css`
+- Never show made-up news in production: demo data (`src/lib/mock-data.ts`) is for local development only

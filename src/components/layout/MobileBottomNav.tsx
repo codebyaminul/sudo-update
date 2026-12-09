@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Globe2, Cpu, Bookmark, User } from "lucide-react";
+import { Home, Globe2, Cpu, Newspaper, User } from "lucide-react";
 
-/** Mobile bottom navigation: Home · World · AI · Saved · Me (thumb-reachable). */
+/** Mobile bottom navigation: Home · World · AI · Today · Me (thumb-reachable). */
 export default function MobileBottomNav() {
   const pathname = usePathname();
 
@@ -12,7 +12,7 @@ export default function MobileBottomNav() {
     { href: "/", label: "Home", icon: Home },
     { href: "/section/world", label: "World", icon: Globe2 },
     { href: "/section/ai", label: "AI", icon: Cpu },
-    { href: "/today", label: "Saved", icon: Bookmark },
+    { href: "/today", label: "Today", icon: Newspaper },
     { href: "/profile", label: "Me", icon: User },
   ];
 

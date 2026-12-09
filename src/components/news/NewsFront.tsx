@@ -195,19 +195,15 @@ function SectionHeading({
 export default async function NewsFront() {
   let posts: FrontPost[];
   let wire: WireItem[];
+  // Demo stories are for local development only: production never shows made-up news.
   try {
-    const data = await loadFront();
-    posts = data.posts;
-    wire = data.wire;
-    if (!posts.length && !wire.length) {
-      const demo = loadDemoFront();
-      posts = demo.posts;
-      wire = demo.wire;
-    }
+    ({ posts, wire } = await loadFront());
   } catch {
-    const demo = loadDemoFront();
-    posts = demo.posts;
-    wire = demo.wire;
+    posts = [];
+    wire = [];
+  }
+  if (process.env.NODE_ENV !== "production" && !posts.length && !wire.length) {
+    ({ posts, wire } = loadDemoFront());
   }
   if (!posts.length && !wire.length) return null;
 
@@ -261,8 +257,8 @@ export default async function NewsFront() {
         <Blog
           posts={blogPosts}
           badgeLabel="Latest"
-          heading="Recent news"
-          description="Explore the latest stories, bold projects, and creative insights from our newsroom — shaping the future of reporting, technology, and storytelling."
+          heading="Top stories"
+          description="AI, tech and world news, written from multiple open sources with every claim cited."
         />
       )}
 

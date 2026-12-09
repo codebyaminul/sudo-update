@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import FollowCta from "@/components/news/FollowCta";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import CategoryBadge from "@/components/ui/CategoryBadge";
 import BoostButton from "@/components/feed/BoostButton";
@@ -321,27 +322,7 @@ export default function NewsArticleView({
         </section>
       )}
 
-      {/* ---------- Newsletter ---------- */}
-      <section className="measure space-y-3">
-        <h2 className="text-base font-semibold text-[var(--text-main)]">Get the daily briefing</h2>
-        <p className="text-base text-[var(--text-dim)]">
-          The day&apos;s most important stories, each with sources and citations, delivered every morning.
-        </p>
-        <form className="flex gap-2" onSubmit={(e) => e.preventDefault()}>
-          <input
-            type="email"
-            placeholder="you@example.com"
-            className="flex-1 rounded-full border border-[var(--border-bright)] bg-transparent px-4 py-2 text-sm text-[var(--text-main)] outline-none placeholder:text-[var(--text-dim)] focus:border-[var(--text-dim)]"
-            aria-label="Email address"
-          />
-          <button
-            type="submit"
-            className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-80"
-          >
-            Subscribe
-          </button>
-        </form>
-      </section>
+      <FollowCta />
     </article>
   );
 }
