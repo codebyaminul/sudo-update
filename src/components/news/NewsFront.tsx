@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import prisma from "@/lib/prisma";
 import CategoryBadge from "@/components/ui/CategoryBadge";
+import TerminalImage from "@/components/ui/TerminalImage";
 import { isStoredArticle, type StoredArticle } from "@/lib/article";
 import { timeAgo } from "./time";
 import { SECTIONS } from "@/lib/sections";
@@ -340,6 +341,11 @@ export default async function NewsFront() {
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {byRegion.map(({ region, post }) => (
               <Link key={region} href={`/dispatch/${post.id}`} className="group block">
+                {post.imageUrl && (
+                  <div className="mb-3 overflow-hidden rounded-xl">
+                    <TerminalImage src={post.imageUrl} alt={post.title} aspectRatio="video" />
+                  </div>
+                )}
                 <div className="mb-1.5 text-xs font-medium text-[var(--text-dim)]">{region}</div>
                 <div className="text-base leading-snug font-medium text-[var(--text-main)] group-hover:underline group-hover:underline-offset-4">
                   {post.title}
@@ -371,6 +377,11 @@ export default async function NewsFront() {
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {aiDesk.map((p) => (
               <Link key={p.id} href={`/dispatch/${p.id}`} className="group block">
+                {p.imageUrl && (
+                  <div className="mb-3 overflow-hidden rounded-xl">
+                    <TerminalImage src={p.imageUrl} alt={p.title} aspectRatio="video" />
+                  </div>
+                )}
                 <CategoryBadge category={p.category} />
                 <div className="mt-1.5 text-base leading-snug font-medium text-[var(--text-main)] group-hover:underline group-hover:underline-offset-4">
                   {p.title}
@@ -391,31 +402,40 @@ export default async function NewsFront() {
       {perspective && (
         <div>
           <SectionHeading>Perspective of the day</SectionHeading>
-          <Link href={`/dispatch/${perspective.id}`} className="group block">
-            <h3 className="text-xl leading-snug font-semibold text-[var(--text-main)] group-hover:underline group-hover:underline-offset-4">
-              {perspective.title}
-            </h3>
-          </Link>
-          {perspectiveFrames.length > 0 ? (
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {perspectiveFrames.slice(0, 6).map((f, i) => (
-                <div key={i}>
-                  <div className="mb-1 text-xs font-medium text-[var(--text-dim)]">{f.region}</div>
-                  <p className="text-sm leading-relaxed text-[var(--text-main)]">{f.framing}</p>
+          <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
+            <Link href={`/dispatch/${perspective.id}`} className="group block">
+              {perspective.imageUrl && (
+                <div className="overflow-hidden rounded-xl">
+                  <TerminalImage src={perspective.imageUrl} alt={perspective.title} aspectRatio="wide" />
                 </div>
-              ))}
+              )}
+              <h3 className="mt-4 text-xl leading-snug font-semibold text-[var(--text-main)] group-hover:underline group-hover:underline-offset-4">
+                {perspective.title}
+              </h3>
+            </Link>
+            <div>
+              {perspectiveFrames.length > 0 ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {perspectiveFrames.slice(0, 6).map((f, i) => (
+                    <div key={i}>
+                      <div className="mb-1 text-xs font-medium text-[var(--text-dim)]">{f.region}</div>
+                      <p className="text-sm leading-relaxed text-[var(--text-main)]">{f.framing}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm text-[var(--text-dim)]">
+                    One story, framed differently in each region:
+                  </span>
+                  {perspective.regions.map((r) => (
+                    <RegionChip key={r} region={r} />
+                  ))}
+                  <Meta p={perspective} />
+                </div>
+              )}
             </div>
-          ) : (
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-sm text-[var(--text-dim)]">
-                One story, framed differently in each region:
-              </span>
-              {perspective.regions.map((r) => (
-                <RegionChip key={r} region={r} />
-              ))}
-              <Meta p={perspective} />
-            </div>
-          )}
+          </div>
         </div>
       )}
 
@@ -435,13 +455,22 @@ export default async function NewsFront() {
                   <li key={p.id}>
                     <Link
                       href={`/dispatch/${p.id}`}
-                      className="text-base leading-snug font-medium text-[var(--text-main)] hover:underline hover:underline-offset-4"
+                      className="group flex items-start gap-3"
                     >
-                      {p.title}
+                      {p.imageUrl && (
+                        <div className="w-20 shrink-0 overflow-hidden rounded-lg">
+                          <TerminalImage src={p.imageUrl} alt={p.title} aspectRatio="video" />
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <span className="block text-base leading-snug font-medium text-[var(--text-main)] group-hover:underline group-hover:underline-offset-4">
+                          {p.title}
+                        </span>
+                        <span className="mt-0.5 block">
+                          <Meta p={p} />
+                        </span>
+                      </div>
                     </Link>
-                    <div className="mt-0.5">
-                      <Meta p={p} />
-                    </div>
                   </li>
                 ))}
               </ul>
