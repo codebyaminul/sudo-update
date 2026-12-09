@@ -7,6 +7,7 @@ import ShareCommandButton from "@/components/dispatch/ShareCommandButton";
 import type { PostWithAuthor } from "@/types";
 import { type StoredArticle, readingMinutes } from "@/lib/article";
 import { timeAgo, utcStamp, isWithinHours } from "./time";
+import { SITE_URL, SITE_NAME } from "@/lib/site";
 
 function Cites({ cites }: { cites: number[] }) {
   if (!cites.length) return null;
@@ -42,8 +43,28 @@ export default function NewsArticleView({
   const minutes = readingMinutes(article);
   const firstParagraph = article.body.findIndex((b) => b.type === "p");
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: article.headline,
+    description: article.dek,
+    datePublished: post.createdAt.toISOString(),
+    dateModified: post.updatedAt.toISOString(),
+    mainEntityOfPage: `${SITE_URL}/dispatch/${post.id}`,
+    image: [`${SITE_URL}/api/og?title=${encodeURIComponent(article.headline)}&category=${post.category}`],
+    author: { "@type": "Organization", name: `${SITE_NAME} AI Desk`, url: SITE_URL },
+    publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+    isBasedOn: article.sources.map((s) => s.url),
+    articleSection: post.category,
+  };
+
   return (
     <article className="space-y-8">
+      <script
+        type="application/ld+json"
+        // JSON.stringify output with "<" escaped cannot break out of the script tag.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <div className="flex items-center justify-between text-xs text-[#8b949e] font-mono">
         <Link href="/" className="inline-flex items-center gap-2 hover:text-[var(--accent)] transition-colors py-1">
           <ArrowLeft className="w-3.5 h-3.5 text-[var(--accent)]" />
