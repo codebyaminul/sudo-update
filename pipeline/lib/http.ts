@@ -50,4 +50,11 @@ export async function mapLimit<T, R>(
   return results;
 }
 
+/** Run async tasks with a concurrency limit; unlike mapLimit, the first error is thrown. */
+export async function inParallel<T>(items: T[], limit: number, fn: (item: T) => Promise<unknown>): Promise<void> {
+  for (let i = 0; i < items.length; i += limit) {
+    await Promise.all(items.slice(i, i + limit).map(fn));
+  }
+}
+
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

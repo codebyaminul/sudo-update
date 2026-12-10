@@ -1,7 +1,9 @@
-import type { PostCategory } from "@prisma/client";
+import { randomUUID } from "node:crypto";
+import type { PostCategory, Prisma } from "@prisma/client";
 import { db } from "../lib/db";
 import { config } from "../lib/config";
 import { slugify } from "../lib/text";
+import { inParallel } from "../lib/http";
 
 interface ActiveStory {
   id: string;
@@ -83,7 +85,9 @@ export async function cluster() {
   });
 
   const assignments = new Map<string, string[]>(); // storyId -> itemIds
-  let created = 0;
+  // New stories are built in memory and saved in bulk at the end. Saving them one by one
+  // meant thousands of database round trips on a busy run, which blew the 25-minute job limit.
+  const newStories = new Map<string, Prisma.StoryCreateManyInput>();
 
   for (const item of items) {
     if (item.tokens.length < 3) continue;
@@ -97,20 +101,19 @@ export async function cluster() {
       }
     }
     if (!best) {
-      const story = await db.story.create({
-        data: {
-          slug: slugify(item.title, item.id.slice(-6)),
-          title: item.title,
-          keywords: item.tokens.slice(0, KEYWORD_CAP),
-          category: guessCategory(item.title, item.source.category),
-          regions: [item.region],
-          firstSeenAt: item.publishedAt,
-          lastSeenAt: item.publishedAt,
-        },
+      const id = `st_${randomUUID().replace(/-/g, "")}`;
+      newStories.set(id, {
+        id,
+        slug: slugify(item.title, item.id.slice(-6)),
+        title: item.title,
+        keywords: [],
+        category: guessCategory(item.title, item.source.category),
+        regions: [item.region],
+        firstSeenAt: item.publishedAt,
+        lastSeenAt: item.publishedAt,
       });
-      best = { id: story.id, keywords: new Set(item.tokens), isNew: true };
+      best = { id, keywords: new Set(item.tokens), isNew: true };
       active.push(best);
-      created++;
     } else if (best.keywords.size < KEYWORD_CAP) {
       for (const t of item.tokens) best.keywords.add(t);
     }
@@ -119,14 +122,30 @@ export async function cluster() {
     assignments.set(best.id, list);
   }
 
-  for (const [storyId, itemIds] of assignments) {
-    await db.rawItem.updateMany({ where: { id: { in: itemIds } }, data: { storyId } });
-    const story = active.find((s) => s.id === storyId)!;
-    await db.story.update({
-      where: { id: storyId },
-      data: { keywords: [...story.keywords].slice(0, KEYWORD_CAP), lastSeenAt: new Date() },
-    });
+  const now = new Date();
+  const keywordsOf = (id: string) => [...active.find((s) => s.id === id)!.keywords].slice(0, KEYWORD_CAP);
+
+  // 1. Create all new stories (a few queries instead of one per story).
+  const created = [...newStories].map(([id, st]) => ({ ...st, keywords: keywordsOf(id), lastSeenAt: now }));
+  for (let i = 0; i < created.length; i += 500) {
+    await db.story.createMany({ data: created.slice(i, i + 500), skipDuplicates: true });
   }
 
-  return { items: items.length, storiesCreated: created, storiesTouched: assignments.size };
+  // 2. Point every raw item at its story: one UPDATE per 1,000 items.
+  const pairs = [...assignments].flatMap(([storyId, itemIds]) => itemIds.map((id) => [id, storyId] as const));
+  for (let i = 0; i < pairs.length; i += 1000) {
+    const chunk = pairs.slice(i, i + 1000);
+    await db.$executeRaw`
+      UPDATE "RawItem" AS r SET "storyId" = v.sid
+      FROM unnest(${chunk.map((p) => p[0])}::text[], ${chunk.map((p) => p[1])}::text[]) AS v(id, sid)
+      WHERE r.id = v.id`;
+  }
+
+  // 3. Refresh keywords and lastSeenAt on existing stories that got new items, 10 at a time.
+  const touchedExisting = [...assignments.keys()].filter((id) => !newStories.has(id));
+  await inParallel(touchedExisting, 10, (storyId) =>
+    db.story.update({ where: { id: storyId }, data: { keywords: keywordsOf(storyId), lastSeenAt: now } })
+  );
+
+  return { items: items.length, storiesCreated: created.length, storiesTouched: assignments.size };
 }
