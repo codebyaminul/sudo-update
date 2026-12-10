@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { Search, Sun, Moon } from "lucide-react";
 import { useTheme } from "@/components/layout/ThemeContext";
+import Logo from "@/components/layout/Logo";
 
 export default function TerminalHeader() {
   const pathname = usePathname();
@@ -23,25 +24,27 @@ export default function TerminalHeader() {
     <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]">
       <div className="grid-container">
         <div className="flex h-14 items-center justify-between gap-3">
-          <Link href="/" className="text-base font-semibold tracking-tight text-[var(--text-main)]">
-            sudo update
-          </Link>
+          <div className="flex min-w-0 items-center gap-3 sm:gap-6">
+            <Link href="/" aria-label="Sudo Update home" className="shrink-0">
+              <Logo />
+            </Link>
 
-          <nav className="hidden items-center gap-5 text-sm md:flex" aria-label="Utility">
-            {utilityLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`transition-colors hover:text-[var(--text-main)] ${
-                  pathname === link.href ? "text-[var(--text-main)]" : "text-[var(--text-dim)]"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
+            <nav className="flex items-center gap-3 text-sm sm:gap-5" aria-label="Utility">
+              {utilityLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`transition-colors hover:text-[var(--text-main)] ${
+                    pathname === link.href ? "font-medium text-[var(--text-main)]" : "text-[var(--text-dim)]"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               onClick={() => {
                 const event = new KeyboardEvent("keydown", { key: "k", ctrlKey: true });
@@ -84,7 +87,7 @@ export default function TerminalHeader() {
             ) : (
               <Link
                 href="/auth/signin"
-                className="rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-sm font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-80"
+                className="hidden whitespace-nowrap rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-sm font-medium sm:inline-block text-[var(--bg-primary)] transition-opacity hover:opacity-80"
               >
                 Sign in
               </Link>

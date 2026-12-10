@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { PostCategory, PostStatus } from "@prisma/client";
-import { DEMO_POSTS } from "@/lib/mock-data";
+import { PostCategory, PostStatus, type Prisma } from "@prisma/client";
+import { DEMO_POSTS, DEMO_ENABLED } from "@/lib/mock-data";
 
 export const revalidate = 30;
 
@@ -11,13 +11,21 @@ export async function GET(request: NextRequest) {
   const sort = searchParams.get("sort") || "latest";
   const limit = Math.min(parseInt(searchParams.get("limit") || "20", 10), 50);
   const format = searchParams.get("format");
-  const userAgent = request.headers.get("user-agent") || "";
-  const acceptHeader = request.headers.get("accept") || "";
 
   // Fetch posts from database
-  let posts: any[] = [];
+  type FeedPost = {
+    id: string;
+    title: string;
+    content: string;
+    sourceUrl: string;
+    category: PostCategory;
+    createdAt: Date;
+    author: { name: string | null; isAdmin?: boolean } | null;
+    _count?: { boosts: number; comments?: number };
+  };
+  let posts: FeedPost[] = [];
   try {
-    const where: any = { status: PostStatus.APPROVED };
+    const where: Prisma.PostWhereInput = { status: PostStatus.APPROVED };
     if (category && Object.values(PostCategory).includes(category as PostCategory)) {
       where.category = category as PostCategory;
     }
@@ -31,7 +39,8 @@ export async function GET(request: NextRequest) {
       where,
       include: {
         author: {
-          select: { name: true, email: true, isAdmin: true },
+          // Never expose author emails in a public API.
+          select: { name: true, isAdmin: true },
         },
         _count: {
           select: { boosts: true, comments: true },
@@ -41,7 +50,8 @@ export async function GET(request: NextRequest) {
       take: limit,
     });
   } catch {
-    posts = DEMO_POSTS.map((p) => ({
+    // Demo posts only in local development.
+    posts = (DEMO_ENABLED ? DEMO_POSTS : []).map((p) => ({
       ...p,
       _count: { boosts: 12, comments: 2 },
     }));
@@ -62,13 +72,7 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  // CLI ANSI Output for curl / terminal users
-  const isTerminal =
-    userAgent.toLowerCase().includes("curl") ||
-    userAgent.toLowerCase().includes("wget") ||
-    acceptHeader.includes("text/plain") ||
-    format === "cli" ||
-    !acceptHeader.includes("text/html");
+  // Everything else gets the coloured plain-text feed for curl / terminal users.
 
   const C_GREEN = "\x1b[1;32m";
   const C_CYAN = "\x1b[36m";
@@ -103,7 +107,7 @@ export async function GET(request: NextRequest) {
       const dateStr = new Date(p.createdAt).toISOString().replace("T", " ").substring(0, 16) + "Z";
       const boosts = p._count?.boosts ?? 0;
       const comments = p._count?.comments ?? 0;
-      const author = p.author?.name || p.author?.email || "anon_op";
+      const author = p.author?.name || "anon";
       const rank = p.author?.isAdmin ? `${C_AMBER}[ROOT]${C_RESET}` : `${C_CYAN}[OP]${C_RESET}`;
 
       out += `${C_GREEN}[${num}]${C_RESET} ${C_GRAY}${dateStr}${C_RESET}  ${C_MAGENTA}[#${p.category}]${C_RESET}  ${C_GREEN}[▲ ${boosts} SIGNAL]${C_RESET}  ${C_CYAN}[💬 ${comments} LOGS]${C_RESET}\n`;

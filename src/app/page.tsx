@@ -1,12 +1,12 @@
 import React from "react";
 import prisma from "@/lib/prisma";
-import { PostCategory, PostStatus } from "@prisma/client";
+import { PostCategory, PostStatus, type Prisma } from "@prisma/client";
 import CategoryFilter from "@/components/feed/CategoryFilter";
 import TerminalSearch from "@/components/feed/TerminalSearch";
 import FeedGrid from "@/components/feed/FeedGrid";
 import CurlBanner from "@/components/feed/CurlBanner";
 import { PostWithAuthor } from "@/types";
-import { DEMO_POSTS } from "@/lib/mock-data";
+import { DEMO_POSTS, DEMO_ENABLED } from "@/lib/mock-data";
 import { getCurrentUser } from "@/lib/auth-utils";
 import Link from "next/link";
 import NewsFront from "@/components/news/NewsFront";
@@ -22,12 +22,9 @@ async function getApprovedPosts(
   sort?: string,
   query?: string,
   userId?: string
-): Promise<{
-  posts: PostWithAuthor[];
-  isDemoFallback: boolean;
-}> {
+): Promise<PostWithAuthor[]> {
   try {
-    const whereClause: any = {
+    const whereClause: Prisma.PostWhereInput = {
       status: PostStatus.APPROVED,
     };
 
@@ -56,7 +53,6 @@ async function getApprovedPosts(
           select: {
             id: true,
             name: true,
-            email: true,
             image: true,
           },
         },
@@ -82,17 +78,19 @@ async function getApprovedPosts(
     });
 
     if (rawPosts.length > 0) {
-      const posts: PostWithAuthor[] = rawPosts.map((p: any) => ({
+      const posts: PostWithAuthor[] = rawPosts.map((p) => ({
         ...p,
         hasBoosted: Boolean(p.boosts && p.boosts.length > 0),
       }));
-      return { posts, isDemoFallback: false };
+      return posts;
     }
-  } catch (err) {
-    // Database fallback
+  } catch {
+    // database unavailable: fall through
   }
 
-  // Offline / development demo fallback
+  if (!DEMO_ENABLED) return [];
+
+  // Local development without a database: demo posts
   let filtered = DEMO_POSTS.map((p) => ({
     ...p,
     _count: {
@@ -120,7 +118,7 @@ async function getApprovedPosts(
     filtered.sort((a, b) => (b._count?.boosts ?? 0) - (a._count?.boosts ?? 0));
   }
 
-  return { posts: filtered, isDemoFallback: true };
+  return filtered;
 }
 
 export default async function HomePage({ searchParams }: PageProps) {
@@ -130,7 +128,7 @@ export default async function HomePage({ searchParams }: PageProps) {
   const currentQuery = resolvedParams.q || "";
 
   const user = await getCurrentUser();
-  const { posts, isDemoFallback } = await getApprovedPosts(
+  const posts = await getApprovedPosts(
     currentCategory,
     currentSort,
     currentQuery,

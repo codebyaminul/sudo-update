@@ -72,7 +72,7 @@ export default async function AdminPage() {
     if (records.length > 0) {
       pendingPosts = records as PostWithAuthor[];
     }
-  } catch (err) {
+  } catch {
     // Database unreachable locally
   }
 

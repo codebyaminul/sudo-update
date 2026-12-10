@@ -26,6 +26,7 @@ export default function CommandPalette() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        setSelectedIndex(0);
         setIsOpen((prev) => !prev);
       }
       if (e.key === "Escape" && isOpen) {
@@ -40,7 +41,6 @@ export default function CommandPalette() {
   useEffect(() => {
     if (isOpen) {
       setTimeout(() => inputRef.current?.focus(), 50);
-      setSelectedIndex(0);
     }
   }, [isOpen]);
 

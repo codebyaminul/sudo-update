@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { PostStatus } from "@prisma/client";
-import { DEMO_POSTS } from "@/lib/mock-data";
+import { DEMO_POSTS, DEMO_ENABLED } from "@/lib/mock-data";
 
 export const revalidate = 60;
 
@@ -10,26 +10,27 @@ export async function GET(request: Request) {
   const protocol = host.includes("localhost") ? "http" : "https";
   const baseUrl = `${protocol}://${host}`;
 
-  let posts: any[] = [];
+  let posts: { id: string; title: string; content: string; category: string; createdAt: Date; author: { name: string | null } | null }[] = [];
   try {
     posts = await prisma.post.findMany({
       where: { status: PostStatus.APPROVED },
       include: {
         author: {
-          select: { name: true, email: true },
+          select: { name: true },
         },
       },
       orderBy: { createdAt: "desc" },
       take: 50,
     });
   } catch {
-    posts = DEMO_POSTS;
+    // Demo posts only in local development; production shows an empty feed instead of fake news.
+    posts = DEMO_ENABLED ? DEMO_POSTS : [];
   }
 
   const itemsXml = posts
     .map((post) => {
       const pubDate = new Date(post.createdAt).toUTCString();
-      const author = post.author?.name || post.author?.email || "anonymous_operator";
+      const author = post.author?.name || "Sudo Update";
       const cleanContent = post.content
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
@@ -40,12 +41,12 @@ export async function GET(request: Request) {
         .replace(/>/g, "&gt;");
 
       return `    <item>
-      <title><![CDATA[${post.title}]]></title>
+      <title>${cleanTitle}</title>
       <link>${baseUrl}/dispatch/${post.id}</link>
       <guid isPermaLink="true">${baseUrl}/dispatch/${post.id}</guid>
       <pubDate>${pubDate}</pubDate>
       <category>${post.category}</category>
-      <author>${post.author?.email || "dispatch@sudoupdate.dev"} (${author})</author>
+      <author>dispatch@sudoupdate.dev (${author})</author>
       <description><![CDATA[${cleanContent}]]></description>
     </item>`;
     })
@@ -54,9 +55,9 @@ export async function GET(request: Request) {
   const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>sudo update // Community Intel Network</title>
+    <title>Sudo Update</title>
     <link>${baseUrl}</link>
-    <description>Community-driven news dispatch platform with a dark-mode terminal aesthetic.</description>
+    <description>AI, tech and world news, written from multiple open sources with every claim cited.</description>
     <language>en-us</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${baseUrl}/rss.xml" rel="self" type="application/rss+xml"/>

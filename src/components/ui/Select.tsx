@@ -2,13 +2,11 @@ import React from "react";
 import { cn } from "@/lib/utils";
 
 interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
-  promptPrefix?: string;
   error?: string;
   options: { value: string; label: string }[];
 }
 
 export default function Select({
-  promptPrefix,
   error,
   options,
   className,

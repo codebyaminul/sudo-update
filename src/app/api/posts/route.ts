@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth-utils";
 import { createPostSchema } from "@/lib/validations";
-import { PostCategory, PostStatus } from "@prisma/client";
-import { DEMO_POSTS } from "@/lib/mock-data";
+import { PostCategory, PostStatus, type Prisma } from "@prisma/client";
+import { DEMO_POSTS, DEMO_ENABLED } from "@/lib/mock-data";
 
 export async function GET(request: NextRequest) {
   try {
@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
     const queryParam = searchParams.get("q");
     const sortParam = searchParams.get("sort");
 
-    const whereClause: any = {
+    const whereClause: Prisma.PostWhereInput = {
       status: PostStatus.APPROVED,
     };
 
@@ -41,7 +41,6 @@ export async function GET(request: NextRequest) {
           select: {
             id: true,
             name: true,
-            email: true,
             image: true,
           },
         },
@@ -58,11 +57,13 @@ export async function GET(request: NextRequest) {
     if (posts.length > 0) {
       return NextResponse.json({ success: true, data: posts });
     }
-  } catch (error) {
-    // Database connection offline
+  } catch {
+    // database unavailable: fall through
   }
 
-  // Local demo fallback
+  if (!DEMO_ENABLED) return NextResponse.json({ success: true, data: [] });
+
+  // Local development demo fallback
   const { searchParams } = new URL(request.url);
   const cat = searchParams.get("category");
   let filtered = DEMO_POSTS;
@@ -119,7 +120,7 @@ export async function POST(request: NextRequest) {
         },
         { status: 201 }
       );
-    } catch (dbError) {
+    } catch {
       // Offline local testing simulation fallback
       const simulatedPost = {
         id: "post_dev_" + Math.random().toString(36).substring(2, 9),

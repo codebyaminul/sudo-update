@@ -1,11 +1,11 @@
-import React from "react";
+import React, { cache } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import FollowCta from "@/components/news/FollowCta";
 import { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { PostStatus } from "@prisma/client";
-import { DEMO_POSTS } from "@/lib/mock-data";
+import { DEMO_POSTS, DEMO_ENABLED } from "@/lib/mock-data";
 import { getCurrentUser } from "@/lib/auth-utils";
 import CategoryBadge from "@/components/ui/CategoryBadge";
 import TerminalImage from "@/components/ui/TerminalImage";
@@ -18,6 +18,7 @@ import { isStoredArticle } from "@/lib/article";
 import { PostWithAuthor } from "@/types";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { timeAgo, utcStamp } from "@/components/news/time";
+import { displayName } from "@/lib/utils";
 
 interface DispatchPageProps {
   params: Promise<{ id: string }>;
@@ -31,31 +32,12 @@ export async function generateMetadata({
   let description = "Community-verified intelligence briefing on sudo update.";
   let ogImageUrl = `/api/og?title=${encodeURIComponent(title)}`;
 
-  try {
-    const post = await prisma.post.findUnique({
-      where: { id },
-      select: {
-        title: true,
-        content: true,
-        dek: true,
-        category: true,
-        author: { select: { name: true, email: true } },
-        _count: { select: { boosts: true } },
-      },
-    });
-    if (post) {
-      title = `${post.title} // sudo update`;
-      description = (post.dek || post.content).slice(0, 160);
-      const author = post.author?.name || post.author?.email || "anonymous_operator";
-      ogImageUrl = `/api/og?title=${encodeURIComponent(post.title)}&category=${post.category}&author=${encodeURIComponent(author)}&boosts=${post._count?.boosts ?? 0}`;
-    }
-  } catch {
-    const demo = DEMO_POSTS.find((p) => p.id === id);
-    if (demo) {
-      title = `${demo.title} // sudo update`;
-      description = demo.content.slice(0, 160);
-      ogImageUrl = `/api/og?title=${encodeURIComponent(demo.title)}&category=${demo.category}&author=root_operator&boosts=18`;
-    }
+  const user = await getCurrentUser();
+  const { post } = await getPostData(id, user?.id);
+  if (post) {
+    title = `${post.title} // sudo update`;
+    description = (post.dek || post.content).slice(0, 160);
+    ogImageUrl = `/api/og?title=${encodeURIComponent(post.title)}&category=${post.category}&author=${encodeURIComponent(displayName(post.author))}&boosts=${post._count?.boosts ?? 0}`;
   }
 
   return {
@@ -82,7 +64,8 @@ export async function generateMetadata({
   };
 }
 
-async function getPostData(
+// cache(): the page and its metadata share one database lookup per request.
+const getPostData = cache(async function getPostData(
   id: string,
   userId?: string
 ): Promise<{ post: PostWithAuthor | null; related: PostWithAuthor[] }> {
@@ -94,7 +77,6 @@ async function getPostData(
           select: {
             id: true,
             name: true,
-            email: true,
             image: true,
             isAdmin: true,
           },
@@ -117,7 +99,6 @@ async function getPostData(
               select: {
                 id: true,
                 name: true,
-                email: true,
                 image: true,
                 isAdmin: true,
               },
@@ -142,7 +123,7 @@ async function getPostData(
         },
         include: {
           author: {
-            select: { id: true, name: true, email: true, image: true, isAdmin: true },
+            select: { id: true, name: true, image: true, isAdmin: true },
           },
           _count: { select: { boosts: true, comments: true } },
         },
@@ -150,13 +131,13 @@ async function getPostData(
         orderBy: { createdAt: "desc" },
       });
 
-      return { post, related: related as any };
+      return { post, related };
     }
   } catch (err) {
     console.error("Database lookup error:", err);
   }
 
-  const demoPost = DEMO_POSTS.find((p) => p.id === id);
+  const demoPost = DEMO_ENABLED ? DEMO_POSTS.find((p) => p.id === id) : undefined;
   if (demoPost) {
     const related = DEMO_POSTS.filter(
       (p) => p.category === demoPost.category && p.id !== demoPost.id
@@ -189,7 +170,7 @@ async function getPostData(
   }
 
   return { post: null, related: [] };
-}
+});
 
 export default async function DispatchDetailPage({ params }: DispatchPageProps) {
   const { id } = await params;
@@ -211,7 +192,7 @@ export default async function DispatchDetailPage({ params }: DispatchPageProps) 
     );
   }
 
-  const authorName = post.author?.name || post.author?.email || "anonymous";
+  const authorName = displayName(post.author);
   const wordCount = post.content.split(/\s+/).filter(Boolean).length;
 
   const regions = post.regions ?? [];

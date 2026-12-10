@@ -1,5 +1,6 @@
 import { db } from "../lib/db";
 import { config } from "../lib/config";
+import { inParallel } from "../lib/http";
 
 /**
  * Scores each active story: many independent outlets from many regions,
@@ -16,6 +17,7 @@ export async function rank() {
     },
   });
 
+  const updates: { id: string; score: number; sourceCount: number; regions: string[] }[] = [];
   for (const story of stories) {
     if (!story.items.length) continue;
     const sources = new Map<string, number>();
@@ -32,10 +34,12 @@ export async function rank() {
       Math.max(0, 24 - hoursOld) / 2 +
       (story.category === "AI" || story.category === "TECH" ? 3 : 0);
 
-    await db.story.update({
-      where: { id: story.id },
-      data: { score: Math.round(score * 10) / 10, sourceCount: sources.size, regions },
-    });
+    updates.push({ id: story.id, score: Math.round(score * 10) / 10, sourceCount: sources.size, regions });
   }
+
+  // 10 updates at a time: one by one took minutes on a large first run.
+  await inParallel(updates, 10, (u) =>
+    db.story.update({ where: { id: u.id }, data: { score: u.score, sourceCount: u.sourceCount, regions: u.regions } })
+  );
   return { ranked: stories.length };
 }

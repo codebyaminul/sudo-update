@@ -50,11 +50,7 @@ export async function PATCH(
           },
         });
 
-        try {
-          (revalidateTag as any)("posts", "max");
-        } catch {
-          (revalidateTag as any)("posts");
-        }
+        revalidateTag("posts", "max");
         revalidatePath("/");
 
         return NextResponse.json({
@@ -68,11 +64,7 @@ export async function PATCH(
     }
 
     // Dev mode simulation return
-    try {
-      (revalidateTag as any)("posts", "max");
-    } catch {
-      (revalidateTag as any)("posts");
-    }
+    revalidateTag("posts", "max");
     revalidatePath("/");
 
     return NextResponse.json({

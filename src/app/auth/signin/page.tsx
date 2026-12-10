@@ -7,6 +7,9 @@ import { Shield, User, ArrowRight, GitBranch } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 
+// Quick logins only work in local development (see DEV_LOGIN_ENABLED in src/lib/auth.ts).
+const DEV_LOGIN = process.env.NODE_ENV !== "production";
+
 function SignInContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -66,11 +69,15 @@ function SignInContent() {
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-main)]">Sign in</h1>
         <p className="text-sm text-[var(--text-dim)]">
-          Choose how to sign in. The quick options are for local testing.
+          {DEV_LOGIN
+            ? "Choose how to sign in. The quick options are for local testing."
+            : "Sign in with GitHub or Google to submit stories and comment."}
         </p>
       </div>
 
       <div className="space-y-3">
+        {DEV_LOGIN && (
+          <>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <button
             onClick={() => handleDevSignIn("root@sudoupdate.dev", "root")}
@@ -123,8 +130,11 @@ function SignInContent() {
           </div>
         </form>
 
-        <div className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
-          <span className="block text-sm text-[var(--text-dim)]">Or continue with:</span>
+          </>
+        )}
+
+        <div className={DEV_LOGIN ? "space-y-3 border-t border-[var(--border-subtle)] pt-4" : "space-y-3"}>
+          {DEV_LOGIN && <span className="block text-sm text-[var(--text-dim)]">Or continue with:</span>}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <button
