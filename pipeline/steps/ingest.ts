@@ -34,6 +34,8 @@ export async function syncSources(): Promise<number> {
     };
     await db.source.upsert({ where: { url: s.url }, update: data, create: { url: s.url, ...data } });
   }
+  // Sources deleted from the file stop being fetched (kept in the table for their history).
+  await db.source.updateMany({ where: { url: { notIn: sources.map((s) => s.url) } }, data: { enabled: false } });
   return sources.length;
 }
 

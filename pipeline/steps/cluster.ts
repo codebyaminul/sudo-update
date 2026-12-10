@@ -13,14 +13,10 @@ interface ActiveStory {
 
 const KEYWORD_CAP = 40;
 
+// Source desk -> site desk. Only these four desks exist on the site.
 const CATEGORY_MAP: Record<string, PostCategory> = {
-  WORLD: "GLOBAL_NEWS",
   AI: "AI",
   TECH: "TECH",
-  SCIENCE: "SCIENCE",
-  BUSINESS: "BUSINESS",
-  CLIMATE: "CLIMATE",
-  HEALTH: "HEALTH",
   CYBERSECURITY: "CYBERSECURITY",
   MARKETS: "MARKETS",
 };
@@ -29,24 +25,21 @@ const CATEGORY_MAP: Record<string, PostCategory> = {
 const SIGNALS: [PostCategory, RegExp][] = [
   ["AI", /\b(ai|a\.i\.|artificial intelligence|llms?|chatbots?|openai|anthropic|claude|gemini|deepmind|chatgpt|gpt-?\d*|machine learning|neural|generative|agentic|copilot|deepseek|mistral|hugging ?face)\b/gi],
   ["MARKETS", /\b(stocks?|shares?|equities|nasdaq|dow jones|s&p ?500|ftse|nikkei|sensex|nifty|dax|hang seng|bonds?|yields?|treasur(y|ies)|forex|dollar|euro|yen|rupee|currency|crypto|bitcoin|ethereum|ipo|earnings|dividend|investors?|rate (cut|hike)s?|interest rates?|federal reserve|ecb|central bank|inflation|oil prices?|brent|gold prices?|market rally|sell-?off|wall street)\b/gi],
-  ["CYBERSECURITY", /\b(hack(ed|ers?|ing)?|breach(es)?|ransomware|malware|phishing|vulnerabilit(y|ies)|zero-day|cyber ?attacks?|cybersecurity|exploit(ed)?|ddos|data leak|spyware)\b/gi],
-  ["CLIMATE", /\b(climate|emissions?|carbon|net zero|glaciers?|renewables?|solar|wind power|cop\d+|fossil fuels?|el ni[nñ]o)\b/gi],
-  ["HEALTH", /\b(health|disease|virus|outbreak|vaccines?|hospitals?|cancer|malaria|cholera|mpox|measles|pandemic|drug approval|fda|mental health)\b/gi],
-  ["SCIENCE", /\b(scientists?|study finds|researchers?|astronom\w*|nasa|esa|spacex|telescope|asteroid|planet|physics|fossil|species|genome|quantum|moon|mars|rocket launch)\b/gi],
+  ["CYBERSECURITY", /\b(hack(ed|ers?|ing)?|breach(es)?|ransomware|malware|phishing|vulnerabilit(y|ies)|zero-day|cyber ?attacks?|cybersecurity|exploit(ed)?|ddos|data leak|spyware|hackers?|hacktivists?|apt ?\d+|cve-\d{4}-\d+|botnets?|backdoors?|infostealers?|stolen credentials|patch tuesday|dark ?web|extortion|threat actors?|bug bount(y|ies)|jailbreak|supply[- ]chain attack)\b/gi],
   ["TECH", /\b(apple|google|microsoft|meta|amazon|samsung|tesla|smartphones?|iphone|android|chips?|semiconductors?|software|app|startup|gadget|broadband|5g|robot(s|ics)?|nvidia|tsmc)\b/gi],
-  ["BUSINESS", /\b(economy|gdp|trade|tariffs?|exports?|imports?|merger|acquisition|layoffs?|ceo|company|profits?|revenue|recession|jobs report|unemployment)\b/gi],
 ];
 
 export function guessCategory(title: string, sourceCategory?: string | null): PostCategory {
-  const base = CATEGORY_MAP[sourceCategory ?? ""] ?? "GLOBAL_NEWS";
+  // Unknown sources (e.g. Hacker News) default to TECH: the site only has AI, CYBER, TECH and MARKETS desks.
+  const base = CATEGORY_MAP[sourceCategory ?? ""] ?? "TECH";
   const scores = new Map<PostCategory, number>();
   for (const [cat, re] of SIGNALS) {
     const hits = title.match(re)?.length ?? 0;
-    // AI is the narrowest desk, so an AI headline from a general tech feed still lands on AI.
-    if (hits) scores.set(cat, cat === "AI" ? hits * 2 : hits);
+    // AI and cyber are the narrowest desks, so an AI or hacking headline from a general tech feed lands there.
+    if (hits) scores.set(cat, cat === "AI" || cat === "CYBERSECURITY" ? hits * 2 : hits);
   }
   // The source's own desk is a strong prior (a markets feed stays MARKETS even if it mentions Nvidia).
-  if (base !== "GLOBAL_NEWS") scores.set(base, (scores.get(base) ?? 0) + 1.5);
+  scores.set(base, (scores.get(base) ?? 0) + 1.5);
   let best: PostCategory = base;
   let bestScore = 0;
   for (const [cat, sc] of scores) {

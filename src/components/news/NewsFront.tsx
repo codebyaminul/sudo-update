@@ -13,8 +13,6 @@ import Blog, { type BlogPost } from "@/components/ui/blog-01";
 import { CATEGORY_LABELS } from "@/types";
 import type { PostCategory } from "@prisma/client";
 
-const REGIONS = ["Asia", "Middle East", "Africa", "Europe", "Americas", "Oceania"];
-
 /** Unified shape for both DB stories and demo fallback posts. */
 interface FrontPost {
   id: string;
@@ -150,10 +148,6 @@ function keyPoints(p: FrontPost): StoredArticle["keyPoints"] {
   return isStoredArticle(p.article) ? p.article.keyPoints : [];
 }
 
-function perspectives(p: FrontPost): StoredArticle["perspectives"] {
-  return isStoredArticle(p.article) ? p.article.perspectives : [];
-}
-
 function Meta({ p }: { p: FrontPost }) {
   return (
     <span className="text-xs text-[var(--text-dim)]">
@@ -205,31 +199,11 @@ export default async function NewsFront() {
   const top = ranked.filter((p) => p.id !== lead?.id).slice(0, 5);
   const used = new Set<string>([lead?.id, ...top.map((p) => p.id)]);
 
-  // Perspective of the day: the story covered by the most regions.
-  const perspective =
-    [...ranked].sort((a, b) => b.regions.length - a.regions.length).find((p) => p.regions.length > 1) ??
-    ranked.find((p) => p.category === "GLOBAL_NEWS");
-  if (perspective) used.add(perspective.id);
-
-  const byRegion = REGIONS.map((region) => ({
-    region,
-    post: ranked.find((p) => !used.has(p.id) && p.regions.includes(region)),
-  })).filter((r): r is { region: string; post: FrontPost } => !!r.post);
-  byRegion.forEach((r) => used.add(r.post.id));
-
-  const aiDesk = ranked
-    .filter((p) => (p.category === "AI" || p.category === "TECH") && !used.has(p.id))
-    .slice(0, 6);
-  aiDesk.forEach((p) => used.add(p.id));
-
-  const deskBlocks = SECTIONS.filter((s) => !["GLOBAL_NEWS", "AI", "TECH"].includes(s.category))
-    .map((section) => ({
-      section,
-      items: ranked.filter((p) => p.category === section.category && !used.has(p.id)).slice(0, 3),
-    }))
-    .filter((b) => b.items.length > 0);
-
-  const perspectiveFrames = perspective ? perspectives(perspective) : [];
+  // One block per desk (AI, Cyber, Tech, Markets) with its best stories not shown above.
+  const deskBlocks = SECTIONS.map((section) => ({
+    section,
+    items: ranked.filter((p) => p.category === section.category && !used.has(p.id)).slice(0, 3),
+  })).filter((b) => b.items.length > 0);
 
   // Editorial blog hero: lead + next two ranked stories with cover images.
   const blogPosts: BlogPost[] = [lead, ...top.slice(0, 2)]
@@ -251,7 +225,7 @@ export default async function NewsFront() {
           posts={blogPosts}
           badgeLabel="Latest"
           heading="Top stories"
-          description="AI, tech and world news, written from multiple open sources with every claim cited."
+          description="AI, cybersecurity, tech and markets: the last 3 days, written from multiple sources with every claim cited."
         />
       )}
 
@@ -313,58 +287,23 @@ export default async function NewsFront() {
         </div>
       )}
 
-      {/* ---------- Around the world ---------- */}
-      {byRegion.length > 0 && (
-        <div>
-          <SectionHeading
-            right={
-              <div className="hidden gap-1 sm:flex">
-                {REGIONS.slice(0, 5).map((r) => (
-                  <RegionChip key={r} region={r} />
-                ))}
-              </div>
-            }
-          >
-            Around the world
-          </SectionHeading>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {byRegion.map(({ region, post }) => (
-              <Link key={region} href={`/dispatch/${post.id}`} className="group block">
-                {post.imageUrl && (
-                  <div className="mb-3 overflow-hidden rounded-xl">
-                    <TerminalImage src={post.imageUrl} alt={post.title} aspectRatio="video" />
-                  </div>
-                )}
-                <div className="mb-1.5 text-xs font-medium text-[var(--text-dim)]">{region}</div>
-                <div className="text-base leading-snug font-medium text-[var(--text-main)] group-hover:underline group-hover:underline-offset-4">
-                  {post.title}
-                </div>
-                <div className="mt-1.5">
-                  <Meta p={post} />
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* ---------- AI desk ---------- */}
-      {aiDesk.length > 0 && (
-        <div>
+      {/* ---------- Desks ---------- */}
+      {deskBlocks.map(({ section, items }) => (
+        <div key={section.slug}>
           <SectionHeading
             right={
               <Link
-                href="/section/ai"
+                href={`/section/${section.slug}`}
                 className="text-sm text-[var(--text-dim)] transition-colors hover:text-[var(--text-main)] hover:underline"
               >
                 See all →
               </Link>
             }
           >
-            AI &amp; tech desk
+            {section.label}
           </SectionHeading>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {aiDesk.map((p) => (
+            {items.map((p) => (
               <Link key={p.id} href={`/dispatch/${p.id}`} className="group block">
                 {p.imageUrl && (
                   <div className="mb-3 overflow-hidden rounded-xl">
@@ -385,88 +324,7 @@ export default async function NewsFront() {
             ))}
           </div>
         </div>
-      )}
-
-      {/* ---------- Perspective of the day ---------- */}
-      {perspective && (
-        <div>
-          <SectionHeading>Perspective of the day</SectionHeading>
-          <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
-            <Link href={`/dispatch/${perspective.id}`} className="group block">
-              {perspective.imageUrl && (
-                <div className="overflow-hidden rounded-xl">
-                  <TerminalImage src={perspective.imageUrl} alt={perspective.title} aspectRatio="wide" />
-                </div>
-              )}
-              <h3 className="mt-4 text-xl leading-snug font-semibold text-[var(--text-main)] group-hover:underline group-hover:underline-offset-4">
-                {perspective.title}
-              </h3>
-            </Link>
-            <div>
-              {perspectiveFrames.length > 0 ? (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {perspectiveFrames.slice(0, 6).map((f, i) => (
-                    <div key={i}>
-                      <div className="mb-1 text-xs font-medium text-[var(--text-dim)]">{f.region}</div>
-                      <p className="text-sm leading-relaxed text-[var(--text-main)]">{f.framing}</p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm text-[var(--text-dim)]">
-                    One story, framed differently in each region:
-                  </span>
-                  {perspective.regions.map((r) => (
-                    <RegionChip key={r} region={r} />
-                  ))}
-                  <Meta p={perspective} />
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ---------- Desk blocks ---------- */}
-      {deskBlocks.length > 0 && (
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {deskBlocks.map(({ section, items }) => (
-            <div key={section.slug}>
-              <Link
-                href={`/section/${section.slug}`}
-                className="mb-3 inline-block text-base font-semibold text-[var(--text-main)] hover:underline"
-              >
-                {section.label} →
-              </Link>
-              <ul className="space-y-3 border-t border-[var(--border-subtle)] pt-3">
-                {items.map((p) => (
-                  <li key={p.id}>
-                    <Link
-                      href={`/dispatch/${p.id}`}
-                      className="group flex items-start gap-3"
-                    >
-                      {p.imageUrl && (
-                        <div className="w-20 shrink-0 overflow-hidden rounded-lg">
-                          <TerminalImage src={p.imageUrl} alt={p.title} aspectRatio="video" />
-                        </div>
-                      )}
-                      <div className="min-w-0">
-                        <span className="block text-base leading-snug font-medium text-[var(--text-main)] group-hover:underline group-hover:underline-offset-4">
-                          {p.title}
-                        </span>
-                        <span className="mt-0.5 block">
-                          <Meta p={p} />
-                        </span>
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      )}
+      ))}
 
       {/* ---------- Live wire ---------- */}
       {wire.length > 0 && (

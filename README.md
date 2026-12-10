@@ -1,8 +1,10 @@
 # sudo update
 
-International **AI, tech and world news**, collected every 30 minutes from about 100 open sources worldwide,
-grouped into stories, written as news articles by free AI models, fact-checked against the sources, and
-published automatically, alongside community dispatches.
+**AI, cybersecurity & hacking, tech and markets news**, collected every 30 minutes from about 65 specialist
+sources, grouped into stories, written as news articles by free AI models, fact-checked against the sources,
+and published automatically. News is deleted after 3 days, so the site always shows what is happening now.
+Sources live in [`data/sources.json`](data/sources.json); older world/science feeds are parked in
+[`data/sources-archive.json`](data/sources-archive.json).
 
 - **Turn it on:** [`docs/SETUP.md`](docs/SETUP.md) (about 15 minutes, works from a phone)
 - **The plan and architecture:** [`docs/PLAN.md`](docs/PLAN.md)

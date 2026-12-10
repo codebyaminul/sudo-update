@@ -32,7 +32,7 @@ Return JSON with exactly this shape:
   "headline": "factual headline, max 70 characters, key subject first, active verb, no question or clickbait",
   "dek": "Why it matters: one sentence on the impact for ordinary readers, max 160 characters (do not repeat the headline)",
   "dateline": "CITY where the main event happened, uppercase, or empty string",
-  "category": "AI | TECH | WORLD | SCIENCE | BUSINESS | CLIMATE | HEALTH | CYBERSECURITY | MARKETS",
+  "category": "AI | TECH | CYBERSECURITY | MARKETS",
   "regions": ["world regions involved, e.g. Europe, Middle East, South Asia, Africa, Americas, Asia, Oceania"],
   "keyPoints": [{"text": "short bullet", "cites": [1,2]}],               // exactly 3
   "body": [
@@ -74,7 +74,7 @@ Return JSON: {"briefs": [{
   "id": "the story id exactly as given",
   "headline": "factual headline, max 90 characters",
   "dek": "one sentence of context, max 160 characters",
-  "category": "AI | TECH | WORLD | SCIENCE | BUSINESS | CLIMATE | HEALTH | CYBERSECURITY | MARKETS",
+  "category": "AI | TECH | CYBERSECURITY | MARKETS",
   "keyPoints": [{"text": "short bullet", "cites": [1]}],   // 2-3 bullets; cites refer to that story's own sources
   "sensitive": false
 }]}`;

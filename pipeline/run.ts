@@ -42,10 +42,8 @@ async function main() {
       if (w.postIds.length) await revalidateSite(w.postIds);
     }
     if (step === "all" || step === "social") await time("social", social);
-    // Prune once a day (the 03:xx UTC run) or when asked explicitly.
-    if (step === "prune" || (step === "all" && new Date().getUTCHours() === 3 && new Date().getUTCMinutes() < 30)) {
-      await time("prune", prune);
-    }
+    // Delete news older than 3 days on every run (it's a few quick queries).
+    if (step === "all" || step === "prune") await time("prune", prune);
     stats.llmUsage = usage;
     stats.seconds = Math.round((Date.now() - t0) / 1000);
     await db.pipelineRun.update({ where: { id: run.id }, data: { finishedAt: new Date(), stats: stats as object } });

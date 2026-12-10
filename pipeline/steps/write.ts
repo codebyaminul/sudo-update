@@ -15,8 +15,12 @@ import { saveArticle } from "./publish";
  * the clustering step already found a specific desk (e.g. MARKETS) from the
  * sources and headline keywords.
  */
+const DESKS = ["AI", "TECH", "CYBERSECURITY", "MARKETS"];
+
+/** The site has four desks only; anything else the AI suggests falls back to the story's desk. */
 function pickCategory(llm: string, storyCategory: string): string {
-  return llm === "WORLD" && storyCategory !== "GLOBAL_NEWS" ? storyCategory : llm;
+  if (DESKS.includes(llm)) return llm;
+  return DESKS.includes(storyCategory) ? storyCategory : "TECH";
 }
 
 const storyInclude = {
@@ -84,7 +88,7 @@ function needsBrief(story: StoryWithItems): boolean {
   if (story.sourceCount >= config.minSourcesBrief) return true;
   // Single-source primary announcements (e.g. an official AI lab blog post).
   const top = story.items[0]?.source.reliability ?? 0;
-  return story.sourceCount === 1 && top >= 85 && (story.category === "AI" || story.category === "SCIENCE");
+  return story.sourceCount === 1 && top >= 85 && (story.category === "AI" || story.category === "CYBERSECURITY");
 }
 
 async function writeFull(story: StoryWithItems) {

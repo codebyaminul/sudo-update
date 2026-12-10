@@ -11,10 +11,21 @@ const sections: { title: string; body: React.ReactNode }[] = [
     title: "What Sudo Update is",
     body: (
       <>
-        An international news site for AI, technology and world events. Every 30 minutes we read about 100 open news
-        sources from every region (public broadcasters, newspapers, official agencies and research feeds), group reports
-        about the same event, and publish one clear, cited summary that shows how different parts of the world are
-        covering it.
+        A fast news site for people into technology, covering four desks: <strong>AI</strong> (new models and what the
+        labs are shipping), <strong>cybersecurity and hacking</strong> (breaches, ransomware, exploits and advisories),
+        <strong>tech</strong> (software, chips and devices) and <strong>markets</strong> (stocks, earnings and crypto).
+        Every 30 minutes we read about 65 specialist sources, group reports about the same event and publish one clear,
+        cited summary.
+      </>
+    ),
+  },
+  {
+    title: "Why stories disappear",
+    body: (
+      <>
+        Sudo Update only shows what is happening now. Every article, comment and headline is deleted automatically
+        3 days after it was published, and its link stops working. Save or share the original sources if you need to
+        keep something.
       </>
     ),
   },

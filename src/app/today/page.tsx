@@ -9,7 +9,7 @@ export const revalidate = 300;
 
 export const metadata = {
   title: "Today in 3 minutes // sudo update",
-  description: "The day's most important world, AI and tech stories, each in three cited bullet points.",
+  description: "The day's most important AI, cybersecurity, tech and markets stories, each in three cited bullet points.",
 };
 
 async function load() {

@@ -57,7 +57,7 @@ export async function GET(request: Request) {
   <channel>
     <title>Sudo Update</title>
     <link>${baseUrl}</link>
-    <description>AI, tech and world news, written from multiple open sources with every claim cited.</description>
+    <description>AI, cybersecurity, tech and markets news, written from multiple sources with every claim cited.</description>
     <language>en-us</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${baseUrl}/rss.xml" rel="self" type="application/rss+xml"/>

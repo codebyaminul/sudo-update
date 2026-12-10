@@ -42,7 +42,8 @@ export const config = {
   reviewSensitive: bool("REVIEW_SENSITIVE", true),
 
   // Retention
-  rawRetentionDays: num("RAW_RETENTION_DAYS", 10),
+  /** How long news stays on the site before it is deleted (articles, stories, raw headlines). */
+  newsRetentionHours: num("NEWS_RETENTION_HOURS", 72),
 
   siteUrl: (process.env.SITE_URL || "").replace(/\/$/, ""),
   revalidateSecret: process.env.REVALIDATE_SECRET || "",

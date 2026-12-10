@@ -22,8 +22,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "sudo update — Global AI, Tech & World News",
-  description: "International AI, tech and world news, written from multiple open sources with every claim cited, plus community dispatches.",
+  title: "sudo update — AI, Cybersecurity, Tech & Markets News",
+  description: "The last 3 days in AI, cybersecurity and hacking, tech and markets, written from multiple sources with every claim cited.",
 };
 
 export default function RootLayout({
